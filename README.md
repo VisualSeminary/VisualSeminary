@@ -1,16 +1,19 @@
-## Hi there 👋
+# Visual Seminary
 
-<!--
-**VisualSeminary/VisualSeminary** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+**Explore the Whole Counsel of God**
 
-Here are some ideas to get you started:
+Visual Seminary brings Reformed theology to life through immersive, interactive experiences — from a Biblical timeline to a 3D doctrinal constellation.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+**[visualseminary.org](https://visualseminary.org)**
+
+## Running Locally
+
+Static site — no build step. Serve with:
+
+```bash
+npx serve .
+```
+
+## License
+
+© Visual Seminary. All rights reserved.
