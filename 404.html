@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-lhX3a3tV7Zx3pDHNcFC8E.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050507" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)">
+<!-- Prevent theme flash -->
+<script>
+  try {
+    var saved = localStorage.getItem('vs-theme');
+    if (saved === 'light') {
+      document.documentElement.classList.add('light-mode');
+    } else if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.classList.add('light-mode');
+    }
+  } catch(e) {}
+</script>
+<title>Page Not Found — Visual Seminary</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;600&family=EB+Garamond:wght@400;500&family=Spectral:ital,wght@0,200;1,200&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  background: #050507;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html.light-mode { background: #f4f2ed; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'EB Garamond', Georgia, serif;
+  color: #f0ece0;
+  background: #050507;
+  padding: 2rem;
+  text-align: center;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+.code {
+  font-family: 'Cormorant', Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(3rem, 10vw, 6rem);
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  background: linear-gradient(175deg, #f5f1e4 0%, #dcc89c 30%, #c8aad0 55%, #a0c8c8 78%, #b4c8a0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1;
+}
+.message {
+  font-family: 'Spectral', Georgia, serif;
+  font-weight: 200;
+  font-style: italic;
+  font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+  color: #9e9a90;
+  letter-spacing: 0.08em;
+  margin-top: 1.4rem;
+}
+hr {
+  border: none;
+  width: 36px;
+  height: 1px;
+  background: rgba(240, 236, 224, 0.15);
+  margin: 2rem auto;
+}
+.home-link {
+  font-family: 'Cormorant', Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f0ece0;
+  text-decoration: none;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.home-link:hover { opacity: 1; }
+
+/* Focus */
+:focus-visible { outline: 3px solid #e8d06c; outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+body.light-mode :focus-visible { outline-color: #6b5510; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.2s !important; animation-duration: 0.01ms !important; }
+}
+
+/* Forced colors */
+@media (forced-colors: active) {
+  .code { background: none; -webkit-background-clip: unset; background-clip: unset; color: CanvasText; }
+  .vs-theme-toggle { border: 2px solid ButtonText; }
+}
+
+/* Enhanced contrast */
+@media (prefers-contrast: more) {
+  body { color: #fff; }
+  .message { color: #ccc; }
+  body.light-mode { color: #000; }
+  body.light-mode .message { color: #333; }
+}
+
+/* Light mode */
+body.light-mode {
+  background: #f4f2ed;
+  color: #1a1815;
+}
+body.light-mode .code {
+  background: linear-gradient(175deg, #1a1815 0%, #3a2a08 30%, #4a2060 55%, #145050 78%, #204a20 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+body.light-mode .message { color: #555148; }
+body.light-mode hr { background: rgba(26, 24, 21, 0.12); }
+body.light-mode .home-link { color: #1a1815; }
+
+/* Toggle */
+.vs-theme-toggle{position:fixed;bottom:24px;right:24px;z-index:950;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.06);background:rgba(14,14,19,0.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease,background .35s ease;padding:0;outline:none;box-shadow:0 2px 12px rgba(0,0,0,.3);min-width:44px;min-height:44px}
+.vs-theme-toggle:hover{border-color:rgba(220,193,90,.3);transform:scale(1.05)}
+.vs-theme-toggle:active{transform:scale(.96)}
+.vs-theme-toggle svg{width:18px;height:18px;transition:color .35s ease}
+.vs-theme-toggle .vs-icon-sun{display:none}
+.vs-theme-toggle .vs-icon-moon{display:block;color:#9e9a90}
+body.light-mode .vs-theme-toggle{background:rgba(255,255,255,.8);border-color:rgba(0,0,0,.1);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+body.light-mode .vs-theme-toggle .vs-icon-sun{display:block;color:#8a6d10}
+body.light-mode .vs-theme-toggle .vs-icon-moon{display:none}
+@media(max-width:768px){.vs-theme-toggle{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px;width:44px;height:44px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(14,14,19,.88)}body.light-mode .vs-theme-toggle{background:rgba(255,255,255,.95)}}
+</style>
+</head>
+<body>
+  <a href="#main-content" class="sr-only" style="position:absolute;top:-100%;left:50%;transform:translateX(-50%);z-index:10000;background:#e8d06c;color:#000;padding:.85rem 1.6rem;font-family:'Cormorant',serif;font-size:.9rem;font-weight:600;letter-spacing:.06em;text-decoration:none;border-radius:0 0 12px 12px;transition:top .2s ease" onfocus="this.style.top='0'" onblur="this.style.top='-100%'">Skip to content</a>
+  <main id="main-content">
+  <p class="code">404</p>
+  <p class="message">This page could not be found.</p>
+  <hr>
+  <a href="/" class="home-link">Return Home</a>
+  </main>
+
+  <button class="vs-theme-toggle" id="vsThemeToggle" type="button" aria-label="Toggle light mode" title="Toggle light mode">
+    <svg class="vs-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="vs-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </button>
+
+  <script>
+  (function() {
+    'use strict';
+    var toggle = document.getElementById('vsThemeToggle');
+    var body = document.body;
+    var metaThemes = document.querySelectorAll('meta[name="theme-color"]');
+    var STORAGE_KEY = 'vs-theme';
+    function applyTheme(mode) {
+      if (mode === 'light') {
+        body.classList.add('light-mode');
+        metaThemes.forEach(function(m) { m.setAttribute('content', '#f4f2ed'); });
+      } else {
+        body.classList.remove('light-mode');
+        metaThemes.forEach(function(m) { m.setAttribute('content', '#050507'); });
+      }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+    if (saved === 'light' || document.documentElement.classList.contains('light-mode')) {
+      applyTheme('light');
+      document.documentElement.classList.remove('light-mode');
+    } else if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      applyTheme('light');
+      document.documentElement.classList.remove('light-mode');
+    }
+    toggle.addEventListener('click', function() {
+      var isLight = body.classList.contains('light-mode');
+      var next = isLight ? 'dark' : 'light';
+      applyTheme(next);
+      try { localStorage.setItem(STORAGE_KEY, next); } catch(e) {}
+    });
+  })();
+  </script>
+</body>
+</html>
