@@ -2923,14 +2923,34 @@ body.light-mode::before {
 }
 </style>
 <style>
-/* crest and page title */
+/* crest, page title and closing verse */
 .vs-crest{display:block;width:46px;height:auto}.vs-mobile-home .vs-crest{width:44px}
 .vs-nav-home .vs-nav-emblem{width:46px;height:auto;max-width:none}
 .vs-crest.crest-b,body.light-mode .vs-crest.crest-w{display:none}body.light-mode .vs-crest.crest-b{display:block}
 .vs-nav-home,.vs-mobile-home.visible,body.light-mode .vs-mobile-home.visible{opacity:1}
 .vs-hero h1{font-family:"EB Garamond",Garamond,"Hoefler Text","Times New Roman",serif;color:#f4f2ee;font-size:clamp(2.3rem,5.9vw,4.25rem);line-height:calc(1.2*clamp(2rem,5vw,3.6rem));letter-spacing:-.012em;padding-left:0;text-shadow:none}
 body.light-mode .vs-hero h1{color:#17151a}
-@media print{.vs-hero h1{color:#000}}
+.vs-hero .vs-hero-sub{font-family:"EB Garamond",Garamond,"Hoefler Text","Times New Roman",serif;font-style:italic;font-weight:400;font-size:clamp(1.2rem,2vw,1.55rem);line-height:calc(1.8*clamp(.82rem,1.8vw,1.05rem));letter-spacing:0;padding-left:0;text-transform:none;color:#dcd9d3}
+.vs-hero-cross{background:linear-gradient(to bottom,transparent 0%,rgba(244,242,238,.1) 30%,rgba(244,242,238,.16) 50%,rgba(244,242,238,.1) 70%,transparent 100%)}
+.vs-hero-cross::after{background:linear-gradient(to right,transparent 0%,rgba(244,242,238,.09) 30%,rgba(244,242,238,.13) 50%,rgba(244,242,238,.09) 70%,transparent 100%)}
+.vs-hero::before{background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(244,242,238,.035) 0%,transparent 70%)}
+.vs-hero::after{background:radial-gradient(ellipse 35% 35% at 50% 48%,rgba(244,242,238,.024) 0%,transparent 100%)}
+.vs-hero-line,.rtl-footer::before{background:linear-gradient(90deg,transparent,#dcd9d3,transparent)}
+.rtl-footer .rtl-verse,.rtl-footer .rtl-ref,.rtl-footer .rtl-sdg,.rtl-footer .rtl-footer-meta{font-family:"EB Garamond",Garamond,"Hoefler Text","Times New Roman",serif;letter-spacing:0;text-transform:none}
+.rtl-footer .rtl-verse{color:#f4f2ee;font-weight:400}
+.rtl-footer .rtl-ref{color:#b9b5ae;font-size:.95em}
+@media (max-width:1024px){.rtl-footer .rtl-verse{white-space:normal;text-wrap:balance;line-height:1.5}}
+@media (max-width:480px){.rtl-footer .rtl-verse{font-size:1.35em}}
+.rtl-footer .rtl-sdg{color:#dcd9d3;font-size:1.1em;opacity:1;margin-top:20px}
+.rtl-footer .rtl-footer-meta{color:#b9b5ae;font-size:15px;opacity:1;margin-top:30px}.rtl-footer .rtl-footer-meta a{color:inherit}
+body.light-mode .vs-hero .vs-hero-sub,body.light-mode .rtl-footer .rtl-sdg{color:#2c2a2f}
+body.light-mode .vs-hero-cross{background:linear-gradient(to bottom,transparent,rgba(23,21,26,.22),transparent)}
+body.light-mode .vs-hero-cross::after{background:linear-gradient(to right,transparent,rgba(23,21,26,.18),transparent)}
+body.light-mode .vs-hero::before,body.light-mode .vs-hero::after{background:none}
+body.light-mode .vs-hero-line,body.light-mode .rtl-footer::before{background:linear-gradient(90deg,transparent,#2c2a2f,transparent)}
+body.light-mode .rtl-footer .rtl-verse{color:#17151a}
+body.light-mode .rtl-footer .rtl-ref,body.light-mode .rtl-footer .rtl-footer-meta{color:#514e54}body.light-mode .rtl-footer .rtl-footer-meta a{color:inherit}
+@media print{.vs-hero h1,.vs-hero .vs-hero-sub,.rtl-footer div{color:#000!important}}
 </style>
 </head>
 <body>

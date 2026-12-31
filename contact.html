@@ -55,7 +55,7 @@
 <meta name="twitter:creator" content="@visualseminary">
 <meta name="twitter:site" content="@visualseminary">
 <meta name="referrer" content="no-referrer-when-downgrade">
-<meta name="format-detection" content="telephone=no">
+<meta name="format-detection" content="telephone=no, email=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://plausible.io" crossorigin>
@@ -178,10 +178,6 @@ body{min-height:100vh;min-height:100dvh;font-family:var(--font-body);color:var(-
 .page-subtitle{font-family:var(--font-body);font-size:.95rem;color:var(--text-tertiary);margin-top:1.2rem;line-height:1.7}
 .page-rule{display:block;width:40px;height:1px;border:none;margin:1.8rem auto 0;background:linear-gradient(90deg,transparent,rgba(244,242,238,.45),transparent)}
 .contact-direct{text-align:center;padding:3rem 0;opacity:0;animation:fadeUp 2s var(--ease-expo) .8s forwards}
-.contact-email-link{font-family:var(--font-body);font-size:1rem;color:var(--text-secondary);text-decoration:none;position:relative;padding-bottom:2px;transition:color .4s var(--ease-smooth)}
-.contact-email-link::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:.5px;background:rgba(244,242,238,.15);transition:background .4s var(--ease-smooth)}
-.contact-email-link:hover{color:var(--text-primary)}
-.contact-email-link:hover::after{background:rgba(244,242,238,.35)}
 .footer{text-align:center;margin-top:5rem;opacity:0;animation:fadeUp 1.6s var(--ease-expo) 1.6s forwards;padding-bottom:1rem}.footer-brand{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-bottom:2.5rem}.footer-emblem-link{text-decoration:none;color:var(--text-muted);transition:color .4s var(--ease-smooth),opacity .4s var(--ease-smooth);opacity:.5}.footer-emblem-link:hover{opacity:.8;color:var(--gold)}.footer-emblem{width:36px;height:41px}.footer-mission{font-family:var(--font-accent);font-style:italic;font-weight:300;font-size:.88rem;color:var(--text-muted);letter-spacing:.02em;white-space:nowrap}.footer-links-row{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin-bottom:2.5rem;flex-wrap:wrap}.footer-dot{width:3px;height:3px;border-radius:50%;background:var(--text-muted);opacity:.4}.footer-link{font-family:var(--font-ui);font-size:.62rem;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary);text-decoration:none;transition:color .3s var(--ease-smooth)}.footer-link:hover{color:var(--gold)}.footer-bottom{margin-top:0}@media(max-width:480px){.footer-emblem{width:30px;height:34px}}
 .footer-rule{display:block;width:32px;height:1px;margin:0 auto 2rem;border:none;background:linear-gradient(90deg,transparent,rgba(244,242,238,.45),transparent)}
 .footer-motto{font-family:var(--font-accent);font-style:italic;font-weight:200;font-size:1.05rem;color:var(--text-muted);letter-spacing:.16em;text-indent:.16em;display:block;margin-bottom:3.5rem}
@@ -232,11 +228,6 @@ body.light-mode .nav-link--active::after{background:rgba(23,21,26,.3)}
 body.light-mode .page-title{color:var(--gold)}
 body.light-mode .page-subtitle{color:#2b2924}
 body.light-mode .page-rule{background:linear-gradient(90deg,transparent,rgba(23,21,26,.35),transparent)}
-/* Email link */
-body.light-mode .contact-email-link{color:#2b2924}
-body.light-mode .contact-email-link::after{background:rgba(23,21,26,.25)}
-body.light-mode .contact-email-link:hover{color:#1a1816}
-body.light-mode .contact-email-link:hover::after{background:rgba(23,21,26,.4)}
 /* Footer */
 body.light-mode .footer-rule{background:linear-gradient(90deg,transparent,rgba(23,21,26,.25),transparent)}
 body.light-mode .footer-motto{color:#48453f}body.light-mode .footer-emblem-link{color:var(--text-muted)}body.light-mode .footer-emblem-link:hover{color:var(--gold)}body.light-mode .footer-mission{color:var(--text-muted)}body.light-mode .footer-link{color:var(--text-secondary)}body.light-mode .footer-link:hover{color:var(--gold)}
@@ -291,15 +282,14 @@ body.light-mode .footer-motto{color:#2c2a2f}body.light-mode .footer-copy{color:#
 .prose .prose-scripture-text{font-size:1.4rem;line-height:1.48;font-weight:400;color:#f4f2ee;max-width:540px;margin:0 auto;text-wrap:pretty}
 .prose-scripture-ref{font-size:1.1rem;letter-spacing:0;text-indent:0;text-transform:none;color:var(--text-muted)}
 .contact-direct{padding:1.4rem 0 1rem}
-.contact-email-link{font-size:1.6rem;color:#f4f2ee}.contact-email-link::after{height:1px;background:rgba(244,242,238,.4)}.contact-email-link:hover::after{background:rgba(244,242,238,.9)}
-body.light-mode .page-title,body.light-mode .prose-heading,body.light-mode .prose .prose-scripture-text,body.light-mode .contact-email-link{color:#17151a}
+.contact-email{font-family:var(--font-body);font-size:1.6rem;color:#f4f2ee}
+body.light-mode .page-title,body.light-mode .prose-heading,body.light-mode .prose .prose-scripture-text,body.light-mode .contact-email{color:#17151a}
 body.light-mode .prose p,body.light-mode .page-subtitle{color:#2c2a2f}
 body.light-mode .prose-scripture{border-color:#cfcbc5}
 body.light-mode .prose-scripture-ref{color:#514e54}
-body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
-@media (max-width:480px){.page{padding-top:calc(8.8rem + var(--safe-top))}.page-title{letter-spacing:-.015em}.prose p{font-size:1.18rem}.prose-heading{font-size:1.55rem}.contact-email-link{font-size:1.45rem}.page-header{margin-bottom:3rem}}
+@media (max-width:480px){.page{padding-top:calc(8.8rem + var(--safe-top))}.page-title{letter-spacing:-.015em}.prose p{font-size:1.18rem}.prose-heading{font-size:1.55rem}.contact-email{font-size:1.45rem}.page-header{margin-bottom:3rem}}
 @media (max-width:375px){.page-title{font-size:2.7rem}}
-@media print{.page-title,.prose-heading,.prose p,.prose .prose-scripture-text,.contact-email-link{color:#000!important}}
+@media print{.page-title,.prose-heading,.prose p,.prose .prose-scripture-text,.contact-email{color:#000!important}}
 </style>
 </head>
 <body>
@@ -325,7 +315,7 @@ body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
       <hr class="page-rule" aria-hidden="true">
     </header>
     <div class="contact-direct">
-      <a href="mailto:hello@visualseminary.org" class="contact-email-link" aria-label="Send email to hello at visualseminary.org">hello@visualseminary.org</a>
+      <span class="contact-email">hello@visualseminary.org</span>
     </div>
 <footer class="footer" role="contentinfo">
       <div class="footer-brand">
