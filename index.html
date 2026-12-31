@@ -1433,7 +1433,7 @@ body.light-mode ::-moz-selection {
 .nav-link:hover,.footer-link:hover,.nav-link--active{color:#fff}
 .nav-link::after{height:1px;background:rgba(244,242,238,.7)}.nav-link--active::after{background:rgba(244,242,238,.45)}
 .footer-rule,.hero-rule,.page-rule{width:40px;height:1px;background:rgba(244,242,238,.5)}
-.footer-emblem-link,.footer-emblem-link:hover{opacity:1}.footer-emblem{width:240px;height:auto}
+.footer-emblem-link,.footer-emblem-link:hover{opacity:1}
 .footer-brand{margin-bottom:1.8rem}.footer-links-row{margin-bottom:1.8rem}
 .footer-link{min-height:44px;display:inline-flex;align-items:center}
 .footer-motto{font-weight:400;letter-spacing:0;text-indent:0;font-size:1.4rem;color:var(--text-secondary);margin-bottom:2rem}
@@ -1444,7 +1444,7 @@ body.light-mode .nav-link,body.light-mode .footer-link{color:#2c2a2f}body.light-
 body.light-mode .nav-link::after{background:rgba(23,21,26,.7)}body.light-mode .nav-link--active::after{background:rgba(23,21,26,.45)}
 body.light-mode .footer-rule,body.light-mode .hero-rule,body.light-mode .page-rule{background:rgba(23,21,26,.5)}
 body.light-mode .footer-motto{color:#2c2a2f}body.light-mode .footer-copy{color:#514e54}
-@media (max-width:480px){.nav-emblem{width:73px;height:auto}.nav-links{gap:1.15rem}.nav-link,.footer-link{font-size:1.1rem;letter-spacing:0}.footer-motto{font-size:1.35rem;letter-spacing:0;text-indent:0}.footer-emblem{width:220px;height:auto}.footer-copy{font-size:.98rem}}
+@media (max-width:480px){.nav-emblem{width:73px;height:auto}.nav-links{gap:1.15rem}.nav-link,.footer-link{font-size:1.1rem;letter-spacing:0}.footer-motto{font-size:1.35rem;letter-spacing:0;text-indent:0}.footer-copy{font-size:.98rem}}
 @media (max-width:375px){.nav-links{gap:.9rem}.nav-link{font-size:1.05rem}.nav-emblem{width:66px}.footer-motto{font-size:1.3rem}}
 
 .page{padding-top:calc(9.4rem + var(--safe-top))!important}
@@ -1472,6 +1472,11 @@ body.light-mode .card--timeline .card-enter,body.light-mode .card--timeline:hove
 body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--timeline:focus-visible .card-enter::after{background:rgba(23,21,26,.6)!important}
 @media (max-width:480px){.page{padding-top:calc(8.2rem + var(--safe-top))!important}.card-title{font-size:1.9rem!important}}
 @media print{.hero-title,.card-title,.card-desc{color:#000!important}}
+/* footer: set apart from the page, same on every page */
+.content .footer,.footer{margin-top:10rem}
+.footer .footer-emblem{width:128px;height:auto}
+.footer .footer-brand{margin-bottom:2.2rem}.footer .footer-links-row{margin-bottom:2.2rem}
+@media (max-width:720px){.content .footer,.footer{margin-top:7.5rem}.footer .footer-emblem{width:112px}}
 </style>
 </head>
 <body>
@@ -1532,7 +1537,7 @@ body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--
 
 <footer class="footer" role="contentinfo">
       <div class="footer-brand">
-        <a href="index.html" class="footer-emblem-link" aria-label="Visual Seminary, Home"><img class="footer-emblem crest-w" src="/crest-white.svg" width="240" height="229" alt=""><img class="footer-emblem crest-b" src="/crest-black.svg" width="240" height="229" alt=""></a>
+        <a href="index.html" class="footer-emblem-link" aria-label="Visual Seminary, Home"><img class="footer-emblem crest-w" src="/crest-small-white.svg" width="128" height="122" alt=""><img class="footer-emblem crest-b" src="/crest-small-black.svg" width="128" height="122" alt=""></a>
       </div>
       <div class="footer-links-row">
         <a href="timeline/" class="footer-link">Timeline</a>
