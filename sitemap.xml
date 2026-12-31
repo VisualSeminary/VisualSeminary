@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://visualseminary.org/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://visualseminary.org/og-image.png</image:loc>
+      <image:title>Visual Seminary — The Whole Counsel of God</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://visualseminary.org/timeline/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://visualseminary.org/timeline/og-image.png</image:loc>
+      <image:title>Bible Timeline — Redemptive History from Creation to Consummation</image:title>
+      <image:caption>A visual timeline tracing every covenant, typology, and Christological fulfillment across thirteen biblical epochs</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://visualseminary.org/mission/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://visualseminary.org/inquiries/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>
