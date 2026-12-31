@@ -1472,6 +1472,26 @@ body.light-mode .card--timeline .card-enter,body.light-mode .card--timeline:hove
 body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--timeline:focus-visible .card-enter::after{background:rgba(23,21,26,.6)!important}
 @media (max-width:480px){.page{padding-top:calc(8.2rem + var(--safe-top))!important}.card-title{font-size:1.9rem!important}}
 @media print{.hero-title,.card-title,.card-desc{color:#000!important}}
+/* timeline entrance */
+.card,.card-surface,.card-preview{border-radius:0!important;transform:none!important}
+.card-surface,.card:hover .card-surface,.card:focus-visible .card-surface,body.light-mode .card-surface,body.light-mode .card:hover .card-surface,body.light-mode .card:focus-visible .card-surface{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0;overflow:visible;transition:none!important}
+.card{--ink:244,242,238}body.light-mode .card{--ink:23,21,26}
+.card-body{display:flex;flex-direction:column;align-items:center;text-align:center;padding:.4rem 3rem 3rem}
+.card-preview{height:150px}
+.card--timeline .card-label{margin-bottom:.35rem}.card-title{font-size:2.5rem!important;margin-bottom:.9rem}
+.card-desc{max-width:26.5rem;text-wrap:balance}.card--timeline .card-enter{align-self:center!important;margin-top:1.7rem}
+@media (max-width:720px){.card-body{padding:.2rem 1.5rem 2.2rem}.card-preview{height:124px}.card-title{font-size:2.2rem!important}}
+.card-surface{border:1px solid rgba(var(--ink),.62)!important;padding:7px}
+.card-surface::before{display:block!important;content:"";position:absolute;inset:6px;height:auto;width:auto;background:none!important;border:1px solid rgba(var(--ink),.26);opacity:1;pointer-events:none;transition:border-color .5s}
+.card:hover .card-surface::before,.card:focus-visible .card-surface::before{border-color:rgba(var(--ink),.62)}
+/* one tool now, two side by side when there are more */
+.cards{grid-template-columns:repeat(auto-fit,minmax(0,440px))!important;gap:2.5rem!important;max-width:none!important}
+.card-surface{padding:6px!important}.card-surface::before{inset:5px!important}
+.card-preview{height:112px!important}.card-body{padding:0 2.1rem 2.1rem!important}
+.card--timeline .card-label{font-size:1.02rem;margin-bottom:.2rem}.card-title,.card:hover .card-title,.card:focus-visible .card-title{font-size:2.05rem!important;margin-bottom:.6rem}
+.card-desc,.card:hover .card-desc,.card:focus-visible .card-desc{font-size:1.1rem;line-height:1.45}
+.card--timeline .card-enter{margin-top:1.1rem;font-size:1.12rem}
+@media (max-width:480px){.cards{padding:0 .6rem}.card-body{padding:0 1.3rem 1.8rem!important}.card-title{font-size:1.95rem!important}.card-preview{height:104px!important}}
 /* footer: set apart from the page, same on every page */
 .content .footer,.footer{margin-top:10rem}
 .footer .footer-emblem{width:128px;height:auto}
@@ -1521,14 +1541,6 @@ body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--
             <p class="card-label" id="label-timeline">Biblical Theology</p>
             <h2 class="card-title" id="title-timeline">Timeline</h2>
             <p class="card-desc">Trace the unfolding of redemptive history from creation to consummation. Explore covenants, typology, and progressive revelation.</p>
-            <div class="card-loci" aria-hidden="true" role="presentation">
-              <span class="card-locus" style="background:var(--cat-theology)"></span>
-              <span class="card-locus" style="background:var(--cat-christology)"></span>
-              <span class="card-locus" style="background:var(--cat-soteriology)"></span>
-              <span class="card-locus" style="background:var(--cat-anthropology)"></span>
-              <span class="card-locus" style="background:var(--cat-eschatology)"></span>
-              <span class="card-locus" style="background:var(--cat-biblical_theology)"></span>
-            </div>
             <span class="card-enter" aria-hidden="true">Explore <svg class="card-enter-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" focusable="false" aria-hidden="true"><path d="M1 7h11M8.5 3.5L12 7l-3.5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </div>
         </div>
@@ -1737,31 +1749,10 @@ body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--
   let resizeTimer;
   addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { resize(); seed(); initTL(); }, 150);
+    resizeTimer = setTimeout(() => { resize(); seed(); initTL(); if (prefersReduced) drawTL(); }, 150);
   });
   if (!isMobile) {
     addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-  }
-
-  // Card 3D tilt - desktop only
-  if (hasHover && !prefersReduced) {
-    document.querySelectorAll('.card').forEach(card => {
-      const surface = card.querySelector('.card-surface');
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        surface.style.transform = `perspective(800px) rotateY(${x * 2.5}deg) rotateX(${-y * 2}deg)`;
-      });
-      card.addEventListener('mouseleave', () => {
-        surface.style.transform = 'perspective(800px) rotateY(0) rotateX(0)';
-        surface.style.transition = 'transform 0.6s cubic-bezier(0.4,0,0,1), background 0.6s cubic-bezier(0.4,0,0,1), box-shadow 0.6s cubic-bezier(0.4,0,0,1), border-color 0.6s cubic-bezier(0.4,0,0,1)';
-        setTimeout(() => { surface.style.transition = ''; }, 650);
-      });
-      card.addEventListener('mouseenter', () => {
-        surface.style.transition = 'background 0.6s cubic-bezier(0.4,0,0,1), box-shadow 0.6s cubic-bezier(0.4,0,0,1), border-color 0.6s cubic-bezier(0.4,0,0,1)';
-      });
-    });
   }
 
   resize(); seed();
@@ -1829,116 +1820,30 @@ body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--
   }
 
   function drawTL() {
-    if (tw === 0) { requestAnimationFrame(drawTL); return; }
-    var isLight = document.body.classList.contains('light-mode');
-    const dt = 0.016; tlTime += dt;
-    tlCtx.clearRect(0, 0, tw, th);
-    const lineY = th * 0.48;
-    const speed = tlHover ? 1.0 : 0.5;
-    const lb = isLight ? 4.2 : 1.6;
-    const hb = tlHover ? 1.5 : 1;
-
-    const strandAmps = [0, 6, -6];
-    const strandPhaseOffsets = [0, 0.8, -0.8];
-    const strandWidths = [isLight ? 3.2 : 2.5, isLight ? 2.0 : 1.4, isLight ? 2.0 : 1.4];
-    const strandAlphas = [0.6, 0.4, 0.4];
-
-    function strandYAt(x, s) {
-      const amp = strandAmps[s] * (1 + Math.sin(tlTime * 0.3 + s) * 0.3) * hb;
-      const freq = 0.008 + s * 0.001;
-      const phase = tlTime * speed * 1.5 + strandPhaseOffsets[s];
-      return lineY + Math.sin(x * freq + phase) * amp + Math.sin(x * freq * 2.7 + phase * 0.6) * amp * 0.2;
+    if (tw) {
+      const isLight = document.body.classList.contains('light-mode');
+      tlTime += 0.016 * (tlHover ? 1 : 0.6);
+      tlCtx.clearRect(0, 0, tw, th);
+      const mid = th * 0.54, tone = c => {
+        const q = isLight ? {r:40,g:36,b:40} : {r:226,g:221,b:212}, k = isLight ? 0.42 : 0.3;
+        return [c.r+(q.r-c.r)*k, c.g+(q.g-c.g)*k, c.b+(q.b-c.b)*k].map(Math.round).join(',');
+      };
+      const yAt = (x, s) => { const amp = [1.8, 5.5, -5.5][s] * (1 + Math.sin(tlTime*0.3+s)*0.25), f = 0.011 + s*0.0012, p = tlTime*0.8 + [0,0.9,-0.9][s]; return mid + Math.sin(x*f+p)*amp + Math.sin(x*f*2.6+p*0.6)*amp*0.2; };
+      const grad = a => { const g = tlCtx.createLinearGradient(0,0,tw,0); g.addColorStop(0, `rgba(${tone(tlNodes[0].color)},${a})`); tlNodes.forEach((n,i) => g.addColorStop(0.08+i/(tlNodes.length-1)*0.84, `rgba(${tone(n.color)},${a})`)); g.addColorStop(1, `rgba(${tone(tlNodes[tlNodes.length-1].color)},${a})`); return g; };
+      [1,2,0].forEach(s => { tlCtx.beginPath(); for (let x = 0; x <= tw + 2; x += 2) x ? tlCtx.lineTo(x, yAt(x,s)) : tlCtx.moveTo(0, yAt(0,s)); tlCtx.strokeStyle = grad(s ? 0.42 : 0.92); tlCtx.lineWidth = s ? 0.8 : 1.2; tlCtx.stroke(); });
+      for (const p of tlStreamers.slice(0, 9)) { p.x += p.speed * (tlHover ? 0.8 : 0.45); if (p.x > tw+6) p.x = -6; if (p.x < -6) p.x = tw+6; tlCtx.beginPath(); tlCtx.arc(p.x, yAt(p.x, p.strand), 1.5, 0, 6.28); tlCtx.fillStyle = `rgba(${tone(eraColorAt(p.x))},${0.85})`; tlCtx.fill(); }
+      const bg = isLight ? '#faf9f7' : '#07070a';
+      tlNodes.forEach((n, i) => { const x = tw*(0.08+i/(tlNodes.length-1)*0.84), y = yAt(x,0), t = tone(n.color); n.baseX = x; n.pulse += 0.012;
+        const r = tw < 460 ? 4.6 : 5.6;
+        tlCtx.beginPath(); tlCtx.arc(x, y, r, 0, 6.28); tlCtx.fillStyle = bg; tlCtx.fill(); tlCtx.strokeStyle = `rgba(${t},0.95)`; tlCtx.lineWidth = 1.1; tlCtx.stroke();
+        tlCtx.beginPath(); tlCtx.arc(x, y, r*0.42*(1+Math.sin(n.pulse)*0.16), 0, 6.28); tlCtx.fillStyle = `rgba(${t},1)`; tlCtx.fill(); });
     }
-
-    // Strands
-    for (let s = 0; s < 3; s++) {
-      tlCtx.beginPath();
-      for (let x = 0; x <= tw; x += 2) {
-        const y = strandYAt(x, s);
-        if (x === 0) tlCtx.moveTo(x, y); else tlCtx.lineTo(x, y);
-      }
-      const sg = tlCtx.createLinearGradient(0, 0, tw, 0);
-      const fc = tlNodes[0].color, lc = tlNodes[tlNodes.length-1].color;
-      sg.addColorStop(0, `rgba(${fc.r},${fc.g},${fc.b},0)`);
-      for (let i = 0; i < tlNodes.length; i++) {
-        const t = 0.05 + (i / (tlNodes.length - 1)) * 0.90;
-        const {r: cr, g: cg, b: cb} = tlNodes[i].color;
-        sg.addColorStop(t, `rgba(${cr},${cg},${cb},${strandAlphas[s] * lb * hb})`);
-      }
-      sg.addColorStop(1, `rgba(${lc.r},${lc.g},${lc.b},0)`);
-      tlCtx.strokeStyle = sg; tlCtx.lineWidth = strandWidths[s]; tlCtx.stroke();
-    }
-
-    // Core line
-    tlCtx.beginPath();
-    for (let x = 0; x <= tw; x += 2) { const y = strandYAt(x, 0); if (x === 0) tlCtx.moveTo(x, y); else tlCtx.lineTo(x, y); }
-    const coreG = tlCtx.createLinearGradient(0, 0, tw, 0);
-    const cfc = tlNodes[0].color, clc = tlNodes[tlNodes.length-1].color;
-    coreG.addColorStop(0, `rgba(${cfc.r},${cfc.g},${cfc.b},0)`);
-    for (let i = 0; i < tlNodes.length; i++) {
-      const t = 0.05 + (i / (tlNodes.length - 1)) * 0.90;
-      const {r: cr, g: cg, b: cb} = tlNodes[i].color;
-      coreG.addColorStop(t, `rgba(${Math.min(255,cr+30)},${Math.min(255,cg+30)},${Math.min(255,cb+30)},${0.85 * lb * hb})`);
-    }
-    coreG.addColorStop(1, `rgba(${clc.r},${clc.g},${clc.b},0)`);
-    tlCtx.strokeStyle = coreG; tlCtx.lineWidth = isLight ? 2.2 : 1.4; tlCtx.stroke();
-
-    // Streamers
-    for (const p of tlStreamers) {
-      p.x += p.speed * speed * 60 * dt;
-      if (p.speed > 0 && p.x > tw + 10) p.x = -10;
-      if (p.speed < 0 && p.x < -10) p.x = tw + 10;
-      p.baseY = strandYAt(p.x, p.strand);
-      p.trail.push({x: p.x, y: p.baseY}); if (p.trail.length > 12) p.trail.shift();
-      const col = eraColorAt(p.x);
-      for (let t = 0; t < p.trail.length - 1; t++) {
-        const ta = (t / p.trail.length) * p.brightness * 0.65 * lb * hb;
-        tlCtx.beginPath(); tlCtx.moveTo(p.trail[t].x, p.trail[t].y); tlCtx.lineTo(p.trail[t+1].x, p.trail[t+1].y);
-        tlCtx.strokeStyle = `rgba(${col.r|0},${col.g|0},${col.b|0},${ta})`; tlCtx.lineWidth = p.r * 0.8; tlCtx.stroke();
-      }
-      tlCtx.beginPath(); tlCtx.arc(p.x, p.baseY, p.r * 2.5, 0, 6.28);
-      tlCtx.fillStyle = `rgba(${col.r|0},${col.g|0},${col.b|0},${p.brightness * 0.35 * lb * hb})`; tlCtx.fill();
-      tlCtx.beginPath(); tlCtx.arc(p.x, p.baseY, p.r, 0, 6.28);
-      tlCtx.fillStyle = `rgba(${Math.min(255,(col.r|0)+40)},${Math.min(255,(col.g|0)+40)},${Math.min(255,(col.b|0)+40)},${p.brightness * lb * hb})`; tlCtx.fill();
-    }
-
-    // Nodes
-    const nodeR = isMobile ? 4.5 : 5.5;
-    for (const n of tlNodes) {
-      n.pulse += 0.015 * speed;
-      const {r: cr, g: cg, b: cb} = n.color;
-      const br = 0.9 + Math.sin(n.pulse) * 0.15;
-      const baseA = (tlHover ? 1.0 : 0.85) * lb;
-      if (n.ripples.length < 2 && Math.random() < (tlHover ? 0.008 : 0.003))
-        n.ripples.push({ age: 0, maxAge: 3.0 + Math.random() * 1.5 });
-      for (let ri = n.ripples.length - 1; ri >= 0; ri--) {
-        const rp = n.ripples[ri]; rp.age += dt * speed;
-        if (rp.age > rp.maxAge) { n.ripples.splice(ri, 1); continue; }
-        const t = rp.age / rp.maxAge; const ringR = nodeR * (2 + t * 10);
-        tlCtx.beginPath(); tlCtx.arc(n.baseX, lineY, ringR, 0, 6.28);
-        tlCtx.strokeStyle = `rgba(${cr},${cg},${cb},${(1-t)*(1-t)*0.3*lb*hb})`; tlCtx.lineWidth = 0.7*(1-t*0.6); tlCtx.stroke();
-      }
-      const glowR = nodeR * 5 * br;
-      const ng = tlCtx.createRadialGradient(n.baseX, lineY, 0, n.baseX, lineY, glowR);
-      ng.addColorStop(0, `rgba(${cr},${cg},${cb},${0.25*lb*hb})`);
-      ng.addColorStop(0.5, `rgba(${cr},${cg},${cb},${0.06*lb*hb})`);
-      ng.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-      tlCtx.fillStyle = ng; tlCtx.beginPath(); tlCtx.arc(n.baseX, lineY, glowR, 0, 6.28); tlCtx.fill();
-      tlCtx.beginPath(); tlCtx.arc(n.baseX, lineY, nodeR * 2.2 * br, 0, 6.28);
-      tlCtx.fillStyle = `rgba(${cr},${cg},${cb},${baseA * 0.35})`; tlCtx.fill();
-      tlCtx.beginPath(); tlCtx.arc(n.baseX, lineY, nodeR * br, 0, 6.28);
-      tlCtx.fillStyle = `rgba(${cr},${cg},${cb},${baseA})`; tlCtx.fill();
-      tlCtx.beginPath(); tlCtx.arc(n.baseX, lineY, nodeR * 0.45 * br, 0, 6.28);
-      tlCtx.fillStyle = isLight
-        ? `rgba(${Math.min(255,cr+30)},${Math.min(255,cg+30)},${Math.min(255,cb+30)},${baseA*0.95})`
-        : `rgba(255,255,${200+(cb>150?55:0)},${baseA*0.6})`; tlCtx.fill();
-    }
-    requestAnimationFrame(drawTL);
+    if (!prefersReduced) requestAnimationFrame(drawTL);
   }
 
   requestAnimationFrame(() => {
     initTL();
-    if (!prefersReduced) { drawTL(); }
+    drawTL();
   });
 
 })();
