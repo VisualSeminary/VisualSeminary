@@ -1315,8 +1315,8 @@ body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--
 .hero-rule,.page-rule{margin:0 auto!important}
 .content .footer{margin-top:auto;padding:var(--rest) 0 0}
 .footer .footer-brand{margin-bottom:calc(var(--foot) - 16px)}
-.footer .footer-links-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:calc(var(--foot) - 15.5px)}
-.footer-links-row .footer-link:first-child{justify-self:end}.footer-links-row .footer-link:last-child{justify-self:start}
+.footer .footer-links-row{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:calc(var(--foot) - 15.5px)}
+@media (max-width:480px){.footer .footer-links-row{gap:clamp(.4rem,2.6vw,.8rem)}}
 .footer .footer-emblem-link{display:inline-flex;line-height:0}
 .footer .footer-rule{margin:0 auto calc(var(--foot) - 5.5px)}.footer .footer-copy{line-height:1.5}
 @media (max-width:720px){.page{--edge:24px;--step:36px;--gap:56px;--foot:40px;--rest:120px;--top:148px;padding-bottom:calc(58px + var(--safe-bottom))!important}}
@@ -1387,6 +1387,10 @@ body.light-mode .card--timeline:hover .card-enter::after,body.light-mode .card--
         <a href="/" class="footer-emblem-link" aria-label="Visual Seminary, Home"><img class="footer-emblem crest-w" src="/crest-small-white.svg" width="128" height="122" alt=""><img class="footer-emblem crest-b" src="/crest-small-black.svg" width="128" height="122" alt=""></a>
       </div>
       <div class="footer-links-row">
+        <a href="/timeline/" class="footer-link">Timeline</a>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <a href="/cosmos/" class="footer-link">Cosmos</a>
+        <span class="footer-dot" aria-hidden="true"></span>
         <a href="/mission/" class="footer-link">Mission</a>
         <span class="footer-dot" aria-hidden="true"></span>
         <a href="/inquiries/" class="footer-link">Inquiries</a>
