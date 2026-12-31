@@ -28,7 +28,7 @@
   <meta name="revisit-after" content="7 days">
   <meta http-equiv="x-dns-prefetch-control" content="on">
   <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#07070a" media="(prefers-color-scheme: light)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -44,8 +44,6 @@
     try {
       var saved = localStorage.getItem('vs-theme');
       if (saved === 'light') {
-        document.documentElement.classList.add('light-mode');
-      } else if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
         document.documentElement.classList.add('light-mode');
       }
     } catch(e) {}
@@ -2924,6 +2922,16 @@ body.light-mode::before {
   }
 }
 </style>
+<style>
+/* crest and page title */
+.vs-crest{display:block;width:46px;height:auto}.vs-mobile-home .vs-crest{width:44px}
+.vs-nav-home .vs-nav-emblem{width:46px;height:auto;max-width:none}
+.vs-crest.crest-b,body.light-mode .vs-crest.crest-w{display:none}body.light-mode .vs-crest.crest-b{display:block}
+.vs-nav-home,.vs-mobile-home.visible,body.light-mode .vs-mobile-home.visible{opacity:1}
+.vs-hero h1{font-family:"EB Garamond",Garamond,"Hoefler Text","Times New Roman",serif;color:#f4f2ee;font-size:clamp(2.3rem,5.9vw,4.25rem);line-height:calc(1.2*clamp(2rem,5vw,3.6rem));letter-spacing:-.012em;padding-left:0;text-shadow:none}
+body.light-mode .vs-hero h1{color:#17151a}
+@media print{.vs-hero h1{color:#000}}
+</style>
 </head>
 <body>
 <!-- Skip Navigation (WCAG 2.4.1) -->
@@ -2992,10 +3000,7 @@ body.light-mode::before {
 
 <!-- HOME MARK (mobile - hidden on desktop where nav rail has it) -->
 <a href="/" class="vs-mobile-home" aria-label="Visual Seminary, Home">
-  <svg viewBox="0 0 60 68" fill="none" aria-hidden="true">
-    <path d="M2 4 Q2 2 4 2 L56 2 Q58 2 58 4 L58 40 Q58 52 30 66 Q2 52 2 40 Z" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6"/>
-    <text x="30" y="38" text-anchor="middle" font-family="'Cormorant', Georgia, serif" font-size="28" font-weight="500" fill="currentColor" letter-spacing="1" opacity="0.85">VS</text>
-  </svg>
+  <img class="vs-crest crest-w" src="/crest-small-white.svg" width="44" height="42" alt=""><img class="vs-crest crest-b" src="/crest-small-black.svg" width="44" height="42" alt="">
 </a>
 
 <!-- MOBILE EPOCH NAVIGATION -->
@@ -3016,11 +3021,7 @@ body.light-mode::before {
 <!-- NAVIGATION RAIL -->
 <nav class="vs-nav-rail" id="vsNavRail" aria-label="Timeline Navigation">
   <a href="/" class="vs-nav-home" aria-label="Visual Seminary, Home">
-    <svg class="vs-nav-emblem" viewBox="0 0 60 68" fill="none" aria-hidden="true">
-      <path d="M2 4 Q2 2 4 2 L56 2 Q58 2 58 4 L58 40 Q58 52 30 66 Q2 52 2 40 Z" stroke="currentColor" stroke-width="1.8" fill="none" opacity="0.6"/>
-      <path d="M8 8 Q8 6.5 9.5 6.5 L50.5 6.5 Q52 6.5 52 8 L52 38 Q52 48 30 60 Q8 48 8 38 Z" stroke="currentColor" stroke-width="0.5" fill="none" opacity="0.2"/>
-      <text x="30" y="38" text-anchor="middle" font-family="'Cormorant', Georgia, serif" font-size="28" font-weight="500" fill="currentColor" letter-spacing="1" opacity="0.85">VS</text>
-    </svg>
+    <img class="vs-nav-emblem vs-crest crest-w" src="/crest-small-white.svg" width="46" height="44" alt=""><img class="vs-nav-emblem vs-crest crest-b" src="/crest-small-black.svg" width="46" height="44" alt="">
     <span class="vs-nav-home-tooltip">Visual Seminary</span>
   </a>
   <div class="vs-nav-home-divider"></div>
@@ -5832,25 +5833,8 @@ body.light-mode::before {
   if (saved === 'light' || document.documentElement.classList.contains('light-mode')) {
     applyTheme('light');
     document.documentElement.classList.remove('light-mode');
-  } else if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    applyTheme('light');
-    document.documentElement.classList.remove('light-mode');
   }
 
-  // Listen for OS theme changes when user hasn't set a manual preference
-  try {
-    if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e) {
-        var userSet = null;
-        try { userSet = localStorage.getItem(STORAGE_KEY); } catch(ex) {}
-        if (!userSet) {
-          applyTheme(e.matches ? 'light' : 'dark');
-          if (typeof window._vsRecomputeCovLine === 'function') window._vsRecomputeCovLine();
-          window.dispatchEvent(new Event('resize'));
-        }
-      });
-    }
-  } catch(e) {}
 
   toggle.addEventListener('click', function() {
     var isLight = body.classList.contains('light-mode');
