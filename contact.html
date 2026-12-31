@@ -28,7 +28,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
-<title>Enquiries | Visual Seminary</title>
+<title>Inquiries | Visual Seminary</title>
 <meta name="description" content="Get in touch with Visual Seminary. Questions about Reformed theology resources, feedback on our interactive tools, partnerships, or a word of encouragement.">
 <meta name="author" content="Visual Seminary">
 <meta name="keywords" content="Visual Seminary contact, Reformed theology questions, theological education inquiry, Visual Seminary feedback, partnership, theology visualization">
@@ -39,7 +39,7 @@
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Visual Seminary">
-<meta property="og:title" content="Enquiries | Visual Seminary">
+<meta property="og:title" content="Inquiries | Visual Seminary">
 <meta property="og:description" content="Get in touch with Visual Seminary: questions, feedback, partnership inquiries, or a word of encouragement.">
 <meta property="og:url" content="https://visualseminary.org/contact.html">
 <meta property="og:image" content="https://visualseminary.org/og-image.png">
@@ -48,7 +48,7 @@
 <meta property="og:image:alt" content="Visual Seminary: beautiful tools for serious theology">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Enquiries | Visual Seminary">
+<meta name="twitter:title" content="Inquiries | Visual Seminary">
 <meta name="twitter:description" content="Get in touch with Visual Seminary: questions, feedback, partnership inquiries, or a word of encouragement.">
 <meta name="twitter:image" content="https://visualseminary.org/og-image.png">
 <meta name="twitter:image:alt" content="Visual Seminary: beautiful tools for serious theology">
@@ -71,7 +71,7 @@
       "@type": "ContactPage",
       "@id": "https://visualseminary.org/contact.html#webpage",
       "url": "https://visualseminary.org/contact.html",
-      "name": "Enquiries | Visual Seminary",
+      "name": "Inquiries | Visual Seminary",
       "description": "Get in touch with Visual Seminary: questions, feedback, or partnership inquiries.",
       "isPartOf": { "@id": "https://visualseminary.org/#website" },
       "about": { "@id": "https://visualseminary.org/#organization" },
@@ -119,7 +119,7 @@
         { "@type": "WebPage", "name": "Home", "url": "https://visualseminary.org/" },
         { "@type": "WebPage", "name": "Timeline", "url": "https://visualseminary.org/timeline/" },
         { "@type": "WebPage", "name": "Mission", "url": "https://visualseminary.org/about.html" },
-        { "@type": "WebPage", "name": "Enquiries", "url": "https://visualseminary.org/contact.html" }
+        { "@type": "WebPage", "name": "Inquiries", "url": "https://visualseminary.org/contact.html" }
       ]
     },
     {
@@ -134,7 +134,7 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Enquiries",
+          "name": "Inquiries",
           "item": "https://visualseminary.org/contact.html"
         }
       ]
@@ -296,6 +296,25 @@ body.light-mode .prose-scripture-ref{color:#514e54}
 .footer .footer-brand{margin-bottom:2.2rem}.footer .footer-links-row{margin-bottom:2.2rem}
 @media (max-width:720px){.content .footer,.footer{margin-top:7.5rem}.footer .footer-emblem{width:112px}}
 .page-subtitle{max-width:34rem;margin-left:auto;margin-right:auto}
+/* balance: one axis, one set of distances on every page */
+.page{--edge:48px;--step:40px;--gap:64px;--foot:48px;--rest:160px;--top:176px;justify-content:flex-start;padding:calc(var(--top) + var(--safe-top)) calc(var(--edge) + var(--safe-right)) calc(83px + var(--safe-bottom)) calc(var(--edge) + var(--safe-left))!important}
+.content{flex:1 0 auto;display:flex;flex-direction:column}
+.site-nav{padding-left:calc(45.3px + var(--safe-left));padding-right:calc(47.3px + var(--safe-right))}
+.hero-rule,.page-rule{margin:0 auto!important}
+.content .footer{margin-top:auto;padding:var(--rest) 0 0}
+.footer .footer-brand{margin-bottom:calc(var(--foot) - 16px)}
+.footer .footer-links-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:calc(var(--foot) - 15.5px)}
+.footer-links-row .footer-link:first-child{justify-self:end}.footer-links-row .footer-link:last-child{justify-self:start}
+.footer .footer-emblem-link{display:inline-flex;line-height:0}
+.footer .footer-rule{margin:0 auto calc(var(--foot) - 5.5px)}.footer .footer-copy{line-height:1.5}
+@media (max-width:720px){.page{--edge:24px;--step:36px;--gap:56px;--foot:40px;--rest:120px;--top:148px;padding-bottom:calc(58px + var(--safe-bottom))!important}}
+@media (max-width:480px){.site-nav{padding-left:calc(21.6px + var(--safe-left));padding-right:calc(23.6px + var(--safe-right))}}
+@media (max-width:375px){.page{--edge:20px;--top:140px}.site-nav{padding-left:calc(17.8px + var(--safe-left));padding-right:calc(19.6px + var(--safe-right))}}
+.page-header{margin-bottom:var(--gap)}
+.page-title{line-height:1.06;margin:-.2345em 0 calc(var(--step) - .1755em)}
+.page-title+.page-subtitle{margin-top:-.4545em}
+.page-subtitle:last-of-type{margin-bottom:calc(var(--step) - .3955em)}
+.contact-direct{padding:0;line-height:1.5}.contact-email{display:block;line-height:1.5;margin:-.4545em 0 -.3955em}
 </style>
 </head>
 <body>
@@ -304,7 +323,7 @@ body.light-mode .prose-scripture-ref{color:#514e54}
   <a href="index.html" class="nav-wordmark" aria-label="Visual Seminary, Home"><img class="nav-emblem crest-w" src="/crest-small-white.svg" width="82" height="78" alt=""><img class="nav-emblem crest-b" src="/crest-small-black.svg" width="82" height="78" alt=""></a>
   <ul class="nav-links">
     <li><a href="about.html" class="nav-link">Mission</a></li>
-    <li><a href="contact.html" class="nav-link nav-link--active" aria-current="page">Enquiries</a></li>
+    <li><a href="contact.html" class="nav-link nav-link--active" aria-current="page">Inquiries</a></li>
   </ul>
 </nav>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -313,9 +332,9 @@ body.light-mode .prose-scripture-ref{color:#514e54}
 <div class="vignette" aria-hidden="true"></div>
 <svg class="grain" aria-hidden="true" viewBox="0 0 256 256" preserveAspectRatio="none" focusable="false" width="100%" height="100%"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)" opacity="0.04"/></svg>
 <div class="page" role="presentation">
-  <main class="content" id="main-content" aria-label="Enquiries">
+  <main class="content" id="main-content" aria-label="Inquiries">
     <header class="page-header">
-      <h1 class="page-title">Enquiries</h1>
+      <h1 class="page-title">Inquiries</h1>
       <p class="page-subtitle">We welcome your questions, your feedback, and your ideas for new tools. If you find an error in our work, please tell us, so that we may correct it.</p>
       <p class="page-subtitle">We are also glad to hear from churches, schools, and ministries interested in working with us.</p>
       <hr class="page-rule" aria-hidden="true">
@@ -330,7 +349,7 @@ body.light-mode .prose-scripture-ref{color:#514e54}
       <div class="footer-links-row">
         <a href="about.html" class="footer-link">Mission</a>
         <span class="footer-dot" aria-hidden="true"></span>
-        <a href="contact.html" class="footer-link">Enquiries</a>
+        <a href="contact.html" class="footer-link">Inquiries</a>
       </div>
       <div class="footer-bottom">
         <hr class="footer-rule" aria-hidden="true">

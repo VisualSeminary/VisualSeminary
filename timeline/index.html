@@ -2950,6 +2950,8 @@ body.light-mode .vs-hero::before,body.light-mode .vs-hero::after{background:none
 body.light-mode .vs-hero-line,body.light-mode .rtl-footer::before{background:linear-gradient(90deg,transparent,#2c2a2f,transparent)}
 body.light-mode .rtl-footer .rtl-verse{color:#17151a}
 body.light-mode .rtl-footer .rtl-ref,body.light-mode .rtl-footer .rtl-footer-meta{color:#514e54}body.light-mode .rtl-footer .rtl-footer-meta a{color:inherit}
+/* title centered in its frame, with the cross between title and subheadline; moves nothing else */
+@media (min-height:600px){.vs-hero h1,.vs-hero .vs-hero-sub{position:relative;top:19px}.vs-hero .vs-hero-line{position:relative;top:4.5px}.vs-hero .vs-hero-cross{top:calc(50% + .74*clamp(2.3rem,5.9vw,4.25rem) - 21px)}}
 @media print{.vs-hero h1,.vs-hero .vs-hero-sub,.rtl-footer div{color:#000!important}}
 </style>
 </head>

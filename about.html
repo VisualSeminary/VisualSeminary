@@ -125,7 +125,7 @@
         { "@type": "WebPage", "name": "Home", "url": "https://visualseminary.org/" },
         { "@type": "WebPage", "name": "Timeline", "url": "https://visualseminary.org/timeline/" },
         { "@type": "WebPage", "name": "Mission", "url": "https://visualseminary.org/about.html" },
-        { "@type": "WebPage", "name": "Enquiries", "url": "https://visualseminary.org/contact.html" }
+        { "@type": "WebPage", "name": "Inquiries", "url": "https://visualseminary.org/contact.html" }
       ]
     },
     {
@@ -314,6 +314,28 @@ body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
 .footer .footer-emblem{width:128px;height:auto}
 .footer .footer-brand{margin-bottom:2.2rem}.footer .footer-links-row{margin-bottom:2.2rem}
 @media (max-width:720px){.content .footer,.footer{margin-top:7.5rem}.footer .footer-emblem{width:112px}}
+/* balance: one axis, one set of distances on every page */
+.page{--edge:48px;--step:40px;--gap:64px;--foot:48px;--rest:160px;--top:176px;justify-content:flex-start;padding:calc(var(--top) + var(--safe-top)) calc(var(--edge) + var(--safe-right)) calc(83px + var(--safe-bottom)) calc(var(--edge) + var(--safe-left))!important}
+.content{flex:1 0 auto;display:flex;flex-direction:column}
+.site-nav{padding-left:calc(45.3px + var(--safe-left));padding-right:calc(47.3px + var(--safe-right))}
+.hero-rule,.page-rule{margin:0 auto!important}
+.content .footer{margin-top:auto;padding:var(--rest) 0 0}
+.footer .footer-brand{margin-bottom:calc(var(--foot) - 16px)}
+.footer .footer-links-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:calc(var(--foot) - 15.5px)}
+.footer-links-row .footer-link:first-child{justify-self:end}.footer-links-row .footer-link:last-child{justify-self:start}
+.footer .footer-emblem-link{display:inline-flex;line-height:0}
+.footer .footer-rule{margin:0 auto calc(var(--foot) - 5.5px)}.footer .footer-copy{line-height:1.5}
+@media (max-width:720px){.page{--edge:24px;--step:36px;--gap:56px;--foot:40px;--rest:120px;--top:148px;padding-bottom:calc(58px + var(--safe-bottom))!important}}
+@media (max-width:480px){.site-nav{padding-left:calc(21.6px + var(--safe-left));padding-right:calc(23.6px + var(--safe-right))}}
+@media (max-width:375px){.page{--edge:20px;--top:140px}.site-nav{padding-left:calc(17.8px + var(--safe-left));padding-right:calc(19.6px + var(--safe-right))}}
+.page-header{margin-bottom:var(--gap)}
+.page-title{line-height:1.06;margin:-.2345em 0 calc(var(--step) - .1755em)}
+.prose-section{margin:0 0 calc(var(--gap) - .54rem)}
+.prose-section:first-child .prose-heading{margin-top:-.3295em}.prose-section+.prose-section .prose-heading{margin-top:-.3295em}
+.prose-heading{text-align:center}.prose-section p:last-child{margin-bottom:0}
+.prose-scripture{margin:0;padding:calc(48px - .636rem) 0 calc(48px - .56rem)}
+.prose-section p{text-wrap:pretty}
+@media (min-width:721px){.prose-section p{text-align:justify;hyphens:manual;-webkit-hyphens:manual}}
 </style>
 </head>
 <body>
@@ -322,7 +344,7 @@ body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
   <a href="index.html" class="nav-wordmark" aria-label="Visual Seminary, Home"><img class="nav-emblem crest-w" src="/crest-small-white.svg" width="82" height="78" alt=""><img class="nav-emblem crest-b" src="/crest-small-black.svg" width="82" height="78" alt=""></a>
   <ul class="nav-links">
     <li><a href="about.html" class="nav-link nav-link--active" aria-current="page">Mission</a></li>
-    <li><a href="contact.html" class="nav-link">Enquiries</a></li>
+    <li><a href="contact.html" class="nav-link">Inquiries</a></li>
   </ul>
 </nav>
 <canvas id="starfield" aria-hidden="true"></canvas>
@@ -359,7 +381,7 @@ body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
       <div class="footer-links-row">
         <a href="about.html" class="footer-link">Mission</a>
         <span class="footer-dot" aria-hidden="true"></span>
-        <a href="contact.html" class="footer-link">Enquiries</a>
+        <a href="contact.html" class="footer-link">Inquiries</a>
       </div>
       <div class="footer-bottom">
         <hr class="footer-rule" aria-hidden="true">
