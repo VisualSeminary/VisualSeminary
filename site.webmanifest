@@ -44,7 +44,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Interactive Timeline",
+      "name": "Timeline",
       "short_name": "Timeline",
       "description": "Trace redemptive history from Creation to Consummation",
       "url": "/timeline/",
