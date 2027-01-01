@@ -50,7 +50,7 @@ header>*{pointer-events:auto}
 
 #search{--reach:min(200px,var(--axis) - 98px - env(safe-area-inset-left),100% - var(--axis) - var(--edge));position:absolute;top:0;left:calc(var(--axis) - var(--reach));width:calc(2*var(--reach))}
 #q{display:block;width:100%;height:var(--tall);border:1px solid var(--line);border-radius:0;background:var(--back);padding:0 16px;appearance:none}
-#q::placeholder{color:var(--mute);font-style:italic;opacity:1}#q::-webkit-search-cancel-button{appearance:none;width:14px;height:14px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23f4f2ee' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2.5 2.5l9 9M11.5 2.5l-9 9'/%3E%3C/svg%3E")}#q:focus{outline:none;border-color:rgba(var(--ink),.75)}
+#q::placeholder{color:var(--mute);font-style:italic;opacity:1}#q::-webkit-search-cancel-button{appearance:none;width:24px;height:24px;margin-right:-5px;cursor:pointer;background:center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23f4f2ee' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2.5 2.5l9 9M11.5 2.5l-9 9'/%3E%3C/svg%3E")}#q:focus{outline:none;border-color:rgba(var(--ink),.75)}
 #results{position:absolute;top:calc(var(--tall) + 12px);left:0;right:0;max-height:60vh;overflow:auto;padding:14px}
 #results button{display:block;min-height:44px;width:100%;text-align:left;padding:8px 14px;line-height:1.3}#results button.on{background:rgba(var(--ink),.09);color:#fff}
 #results small{display:block;color:var(--mute);font-style:italic;font-size:.88rem}#results p{margin:0;padding:12px 14px;color:var(--soft)}
@@ -59,8 +59,10 @@ header>*{pointer-events:auto}
 #labels{isolation:isolate}
 #labels span{text-align:center;position:absolute;left:0;top:0;white-space:pre;font-size:15.5px;font-weight:500;line-height:1.2;pointer-events:none;text-shadow:0 0 2px var(--back),0 0 3px var(--back),0 1px 5px rgba(7,7,10,.8);will-change:transform}
 #labels span.big{font-size:17px}#labels span.chosen{font-size:21px;color:#fff!important}#labels span.traced{color:#fff!important}#labels span.tip{background:var(--back);box-shadow:0 0 0 5px var(--back)}
-#cats{--row:clamp(16px,(100vh - 200px)/13,38px);position:absolute;z-index:3;left:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column}
-#cats button{display:flex;align-items:center;gap:11px;text-align:left;height:var(--row);padding:0 10px;font-size:17px;line-height:1.2;color:var(--soft);border-bottom:1px solid transparent}
+/* The rows never get lower than 24px. Where they do not all fit, between the crest and the copyright line, the list scrolls. */
+#cats{--row:clamp(24px,(100vh - 200px)/13,38px);position:absolute;z-index:3;left:8px;top:78px;bottom:78px;height:fit-content;max-height:calc(100% - 156px);margin-block:auto;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+#cats button{display:flex;flex:none;align-items:center;gap:11px;text-align:left;height:var(--row);padding:0 10px;font-size:17px;line-height:1.2;color:var(--soft);border-bottom:1px solid transparent}
+#cats button:focus-visible{outline-offset:-3px}
 #cats button[aria-pressed=true]{color:#fff;border-bottom-color:rgba(var(--ink),.6)}
 .reading #cats:not(.open){display:none}
 i.dot{flex:none;width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -105,12 +107,12 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
 }
 @media(pointer:coarse){:root{--tall:44px}#cats button{height:44px}}
 @media(min-width:761px){.reading header{right:min(540px,44vw)}.reading #app{--axis:calc((100% - min(540px,44vw))/2)}}
-/* A computer keeps the list on the left, unless the window is as narrow as a phone. In a low window its lines move closer together. */
-@media(pointer:fine) and (max-height:620px){#cats button{font-size:clamp(13.5px,calc((100vh - 190px)/24),17px)}}
+/* A computer keeps the list on the left, unless the window is as narrow as a phone. In a low window the list may come closer to the copyright line. */
+@media(max-height:480px){#cats{bottom:58px;max-height:calc(100% - 136px)}}
 @media(pointer:coarse) and (max-width:1100px),(pointer:coarse) and (max-height:620px),(max-width:640px){
  #catsbtn{display:block}#catsbtn.chosen{display:flex}#cats{display:none}
- #cats.open{display:flex;top:auto;bottom:calc(var(--edge) + var(--tall) + 12px + env(safe-area-inset-bottom));transform:none;max-height:calc(100% - 2*(var(--edge) + var(--tall) + 12px));padding:14px;overflow:auto;z-index:9}
- #cats button{height:var(--tall);padding:0 14px;font-size:18px;flex:none}
+ #cats.open{display:flex;top:auto;bottom:calc(var(--edge) + var(--tall) + 12px + env(safe-area-inset-bottom));margin-block:0;max-height:calc(100% - 2*(var(--edge) + var(--tall) + 12px));padding:14px;overflow:auto;z-index:9}
+ #cats button{height:auto;min-height:var(--tall);padding:0 14px;font-size:18px}
 }
 @media(max-width:760px){
  #labels span{font-size:14.5px}#labels span.big{font-size:16px}#labels span.chosen{font-size:19px}
@@ -118,15 +120,18 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
  footer{gap:8px}#catsbtn.chosen{order:-1;flex:0 0 100%}
  #panel{left:0;width:auto;top:max(26%,165px);border-left:0;border-top:1px solid rgba(var(--ink),.62)}.panelbar{padding:2px 3px 2px 20px}
  #entry{padding-top:20px;padding-bottom:44px}#entry p{font-size:18.88px}#entry h2{font-size:1.8rem}footer button{padding:0 10px}
- .reading footer{display:none}.reading #pathbar{z-index:9;left:0;right:0;bottom:0;width:auto;grid-template-columns:44px 44px 1fr 44px 44px;outline:0;border-width:1px 0 0;padding:0 6px env(safe-area-inset-bottom)}.reading #pathbar:not([hidden])~#panel #entry{padding-bottom:110px}
+ .reading footer{display:none}.reading #pathbar{z-index:9;left:0;right:0;bottom:0;width:auto;grid-template-columns:44px 44px 1fr 44px 44px;outline:0;border-width:1px 0 0;padding:0 6px env(safe-area-inset-bottom)}.reading #pathbar:not([hidden])~#panel #entry{padding-bottom:110px;scroll-padding-bottom:70px}
 }
 /* On a phone, and in a window as narrow as one, the crest and the search box fill one line, and the buttons below share the same left and right edges. */
 @media(pointer:coarse) and (max-width:760px),(max-width:640px){
  .brand .crest{width:46px}#search{left:calc(var(--edge) + 58px);width:calc(100% - 2*var(--edge) - 58px)}
- footer{width:auto}footer button{flex:1;min-width:0}
+ footer{width:auto}footer button{flex:1;min-width:max-content;padding:0}
 }
+/* In a very low window, as when a small screen is enlarged to 400%, the doctrine takes the whole window and menus may reach the top. */
+@media(max-height:400px){#paths,#cats.open{max-height:calc(100% - 2*var(--edge) - var(--tall) - 12px)}}
+@media(max-height:400px) and (max-width:760px){#panel{top:0;border-top:0}}
 /* On the narrowest phones the type of the buttons shrinks with the screen, so every label stays on one line. */
-@media(max-width:374px){footer button{font-size:4.9vw;padding:0 4px}}
+@media(max-width:374px){footer{gap:6px}footer button{font-size:4.7vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* On paper: the open doctrine alone, black on white, with the crest above it and the copyright line below. */
@@ -169,7 +174,7 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
  </header>
  <main>
   <h1 class="sr">Systematic Theology Cosmos</h1>
-  <div id="map" tabindex="-1" role="img" aria-label="3D map of doctrines. Use search or study paths to open doctrines with the keyboard."><div id="labels" aria-hidden="true"></div></div>
+  <div id="map" tabindex="-1" role="img" aria-label="3D map of 328 doctrines and how they connect. All of it is also in text: open a doctrine from search, the category lists or the study paths, and it lists the doctrines it is part of, includes and connects to."><div id="labels" aria-hidden="true"></div></div>
   <nav id="cats" aria-label="Categories"></nav>
   <div id="pathbar" hidden>
    <button type="button" id="prev" aria-label="Previous doctrine in path"><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.8 2.5L4.3 7l4.5 4.5"/></svg></button>
@@ -4333,10 +4338,10 @@ function drawResults() {
       el('span', { innerHTML: d.name }), el('small', { textContent: DATA.categories[d.category].label }));
     b.setAttribute('role', 'option');
     return b;
-  }) : [el('p', { textContent: exact ? 'No doctrine here cites this reference.' : 'No doctrine found. Try a shorter word.' })]));
+  }) : [el('p', { role: 'option', ariaDisabled: 'true', textContent: exact ? 'No doctrine here cites this reference.' : 'No doctrine found. Try a shorter word.' })]));
   box.hidden = false;
   $('q').setAttribute('aria-expanded', 'true');
-  $('live').textContent = found.length + ' results';
+  $('live').textContent = found.length ? found.length + (found.length === 1 ? ' result' : ' results') : box.textContent;
 }
 function closeResults() { $('results').hidden = true; $('q').setAttribute('aria-expanded', 'false'); }
 function choose(id) { closeResults(); $('q').value = ''; openDoctrine(id); }
@@ -4419,7 +4424,7 @@ function popup(id, on) {
   $(id + 'btn').setAttribute('aria-expanded', String(on));
 }
 $('pathsbtn').onclick = () => { const on = $('paths').hidden; popup('cats', false); popup('paths', on); if (on) $('paths').firstChild.focus(); };
-$('catsbtn').onclick = () => { const on = !$('cats').classList.contains('open'); popup('paths', false); popup('cats', on); $('cats').scrollTop = 0; };
+$('catsbtn').onclick = () => { const on = !$('cats').classList.contains('open'); popup('paths', false); popup('cats', on); $('cats').scrollTop = 0; if (on) $('cats').querySelector('button:not([hidden])').focus(); };
 $('reset').onclick = () => { path = null; drawPath(); setCategory(null); if (current) closePanel(); if (map) { map.reset(); map.rest(2000); } };
 $('close').onclick = closePanel;
 $('back').onclick = () => {
@@ -4435,8 +4440,7 @@ document.addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => {
   const typing = e.target === $('q');
-  if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus(); }
-  else if (e.key === 'Escape') {
+  if (e.key === 'Escape') {
     if (!$('results').hidden) closeResults();
     else if (!$('paths').hidden) { popup('paths', false); $('pathsbtn').focus(); }
     else if ($('cats').classList.contains('open')) { popup('cats', false); $('catsbtn').focus(); }
@@ -4663,10 +4667,12 @@ function createMap() {
     return b;
   }
   const sizeOf = kind => (small() ? [19, 16, 14.5] : [21, 17, 15.5])[kind];
+  // Above the info box on a small screen. In a very low window the box covers the map, which then keeps its usual strip.
+  const strip = () => $('panel').offsetTop || 165;
   // The part of the screen that is free for the map.
   function room() {
     const p = $('panel'), open = !p.hidden;
-    return { left: 8, right: open && !small() ? p.offsetLeft - 8 : W - 8, top: 68, bottom: open && small() ? p.offsetTop - 8 : $('pathbar').hidden ? H - 68 : H - 134 };
+    return { left: 8, right: open && !small() ? p.offsetLeft - 8 : W - 8, top: 68, bottom: open && small() ? strip() - 8 : $('pathbar').hidden ? H - 68 : H - 134 };
   }
   const buttons = () => [$('q'), $('cats'), document.querySelector('.brand'), $('pathbar'), ...document.querySelectorAll('footer button')].map(e => e.getBoundingClientRect()).filter(b => b.width)
     .map(b => ({ l: b.left - 4, r: b.right + 4, t: b.top - 4, b: b.bottom + 4 }));
@@ -4845,7 +4851,7 @@ function createMap() {
   function middle() {
     const p = $('panel');
     if (p.hidden) return [(W + listWidth()) / 2, H / 2];
-    return small() ? [W / 2, p.offsetTop / 2 + 20] : [p.offsetLeft / 2, H / 2];
+    return small() ? [W / 2, strip() / 2 + 20] : [p.offsetLeft / 2, H / 2];
   }
   // The search box, the buttons and the menus stand on the same center line as the map.
   const align = () => $('app').style.setProperty('--axis', middle()[0] + 'px');
