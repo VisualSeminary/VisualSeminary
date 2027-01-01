@@ -62,7 +62,7 @@ header>*{pointer-events:auto}
 
 #map{position:absolute;inset:0;touch-action:none;cursor:grab;overflow:hidden}#map canvas{display:block}
 #labels{isolation:isolate}
-#labels span{text-align:center;position:absolute;left:0;top:0;white-space:nowrap;font-size:15.5px;font-weight:500;line-height:1.2;pointer-events:none;text-shadow:0 0 2px var(--back),0 0 3px var(--back),0 1px 5px rgba(7,7,10,.8);will-change:transform}
+#labels span{text-align:center;position:absolute;left:0;top:0;white-space:pre;font-size:15.5px;font-weight:500;line-height:1.2;pointer-events:none;text-shadow:0 0 2px var(--back),0 0 3px var(--back),0 1px 5px rgba(7,7,10,.8);will-change:transform}
 #labels span.big{font-size:17px}#labels span.chosen{font-size:21px;color:#fff!important}
 #cats{position:absolute;z-index:3;left:12px;top:52%;transform:translateY(-50%);display:flex;flex-direction:column}
 #cats button{display:flex;align-items:center;gap:11px;text-align:left;padding:2px 10px;font-size:17px;color:var(--soft);border-bottom:1px solid transparent}
@@ -4048,7 +4048,7 @@ function show(id, moveFocus = true) {
   if (kids.length) box.append(el('h3', { textContent: 'Includes' }), linkList(kids));
   if (rest.length) box.append(el('h3', { textContent: 'Connected doctrines' }), ...shortList(rest));
   openPanel(d.title, h, moveFocus);
-  if (map) map.focus(id);
+  if (map) map.focus();
 }
 function openPanel(title, h, moveFocus) {
   $('panel').hidden = false;
@@ -4071,11 +4071,14 @@ function showList(id, moveFocus) {
     ...(mains.length ? [el('h3', { textContent: 'Main doctrines' }), linkList(mains)] : []),
     ...(rest.length ? [el('h3', { textContent: mains.length ? 'More doctrines' : 'Doctrines' }), linkList(rest)] : []));
   openPanel(cat.label, h, moveFocus);
-  if (map) map.focus(null);
+  if (map) map.focus();
 }
 function linkList(items) {
+  // Only a mouse that moves or the keyboard points; a finger that taps does not.
+  const spot = id => e => { if (map && (e.type !== 'pointermove' || e.pointerType === 'mouse')) map.spot(id); };
   return el('div', { className: 'links' }, ...items.map(x =>
-    el('button', { type: 'button', onclick: () => openDoctrine(x.id) }, dot(x.color), el('span', { innerHTML: x.name }))));
+    el('button', { type: 'button', onclick: () => openDoctrine(x.id), onpointermove: spot(x.id), onpointerleave: spot(null), onfocus: spot(x.id), onblur: spot(null) },
+      dot(x.color), el('span', { innerHTML: x.name }))));
 }
 // Long lists start short, so the end of the page stays in reach.
 function shortList(items) {
@@ -4094,7 +4097,7 @@ function hide() {
   $('panel').hidden = true;
   document.body.classList.remove('reading');
   document.title = 'Systematic Theology Cosmos | Visual Seminary';
-  if (map) map.focus(null);
+  if (map) map.focus();
   if (inside) returnFocus();
 }
 // Puts keyboard users back where they were before the doctrine opened.
@@ -4146,9 +4149,11 @@ function openDoctrine(id) {
   syncPath(id);
   show(id);
 }
+// Closing brings the whole map back.
 function closePanel() {
   trail = 0;
-  move(null);
+  move(null, null);
+  markCategory(null);
   hide();
 }
 addEventListener('popstate', () => { steps = null; goTo(fromAddress(), history.state); });
@@ -4273,9 +4278,7 @@ $('cats').prepend(allCats);
 function setCategory(key) {
   popup('cats', false);
   if (!key) {
-    if (!category) return;
-    markCategory(null);
-    closePanel();
+    if (category) closePanel();
   } else if (current !== 'category-' + key) {
     trail++;
     move('category-' + key, key);
@@ -4293,7 +4296,6 @@ function markCategory(key) {
   if (c) $('catsbtn').setAttribute('aria-label', 'Categories, showing ' + c.label); else $('catsbtn').removeAttribute('aria-label');
   allCats.hidden = !c;
   for (const b of $('cats').querySelectorAll('[data-key]')) b.setAttribute('aria-pressed', String(b.dataset.key === key));
-  if (map) { if (!key) map.reset(); map.paint(); }
 }
 
 // ── Study paths ──
@@ -4362,7 +4364,7 @@ function createMap() {
   gl.setClearColor('#07070a');
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   box.prepend(gl.domElement);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 500);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 5000);
   scene.add(new T.AmbientLight(0xffffff, 1.3));
   const sun = new T.DirectionalLight(0xfffaf0, 2);
   sun.position.set(.3, 1, .6);
@@ -4371,7 +4373,7 @@ function createMap() {
   // Christ stands at the center; the main doctrines surround Him, each with its sub-topics.
   // SPREAD moves every sphere outward by the same factor, so the shape stays the same.
   // Phones and tablets keep a closer view with less space, so the spheres stay large enough to tap.
-  const touch = matchMedia('(pointer:coarse)').matches, SPREAD = touch ? 1.45 : 1.7, FARTHEST = touch ? 200 : 235;
+  const touch = matchMedia('(pointer:coarse)').matches, SPREAD = touch ? 1.45 : 1.7;
   const nodes = [], at = new Map();
   const mains = DATA.doctrines.filter(d => !d.parent);
   let n = 0;
@@ -4389,20 +4391,22 @@ function createMap() {
       add(k, new T.Vector3(pos.x + Math.cos(a) * r, pos.y + Math.sin(a * .4) * r * .3, pos.z + Math.sin(a) * r), .37);
     });
   }
-  function add(d, pos, r) { at.set(d.id, nodes.length); nodes.push({ d, pos: pos.clone().multiplyScalar(SPREAD), r, color: new T.Color(d.color), on: 1, x: 0, y: 0, z: 0 }); }
+  function add(d, pos, r) { at.set(d.id, nodes.length); nodes.push({ d, pos: pos.clone().multiplyScalar(SPREAD), r, color: new T.Color(d.color), on: 1, goal: 1, size: r, full: r, x: 0, y: 0, z: 0 }); }
 
   const balls = new T.InstancedMesh(new T.SphereGeometry(1, 24, 16), new T.MeshLambertMaterial(), nodes.length);
   balls.frustumCulled = false;
   const o = new T.Object3D(), c = new T.Color();
-  nodes.forEach((m, i) => { o.position.copy(m.pos); o.scale.setScalar(m.r); o.updateMatrix(); balls.setMatrixAt(i, o.matrix); balls.setColorAt(i, m.color); });
+  nodes.forEach((m, i) => balls.setColorAt(i, m.color)); // makes room for the colors
   scene.add(balls);
 
   const lines = [];
   nodes.forEach((m, i) => m.d.near.forEach(id => { const j = at.get(id); if (i < j) lines.push([i, j]); }));
-  const geo = new T.BufferGeometry(), shade = new Float32Array(lines.length * 6);
+  const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(lines.flatMap(([a, b]) => [...nodes[a].pos.toArray(), ...nodes[b].pos.toArray()]), 3));
-  geo.setAttribute('color', new T.Float32BufferAttribute(shade, 3));
-  scene.add(new T.LineSegments(geo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })));
+  geo.setAttribute('color', new T.Float32BufferAttribute(lines.length * 6, 3));
+  const shade = geo.attributes.color.array, glow = new Float32Array(lines.length), glowGoal = new Float32Array(lines.length);
+  const strokes = new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false });
+  scene.add(new T.LineSegments(geo, strokes));
 
   let hover = null, W = 1, H = 1, drawing = 0;
   const view = { a: 1.1, p: .85, r: 80, t: new T.Vector3() }, goal = { a: 1.1, p: .85, r: 80, t: new T.Vector3() };
@@ -4415,35 +4419,80 @@ function createMap() {
     const x = pos.x - t.x, y = pos.y - t.y, z = pos.z - t.z, flat = x * Math.sin(a) + z * Math.cos(a);
     return [x * Math.cos(a) - z * Math.sin(a), y * Math.sin(p) - flat * Math.cos(p), flat * Math.sin(p) + y * Math.cos(p)];
   };
+  // The whole map is seen from afar through a long lens, so spheres at the back stand as far apart as those in
+  // front. Moving in on a doctrine returns to the normal lens. Distances are always given for the normal lens.
+  const LONG = 18, NORMAL = 50, tan = lens => Math.tan(lens * Math.PI / 360), pull = lens => tan(NORMAL) / tan(lens);
+  // How strongly lines show on the whole map: within a doctrine's own group, to a sub-doctrine, and between main doctrines.
+  const REST = [.11, .004, .02];
+  const scaleAt = r => H / 2 / tan(NORMAL) / r; // pixels for one step in the map, at the point the view turns around
+  const lensAt = r => {
+    if (touch) return NORMAL;
+    const s = Math.max(0, Math.min(1, (r - 51) / Math.max(home.r - 51, 9)));
+    return NORMAL + (LONG - NORMAL) * s * s * (3 - 2 * s);
+  };
   const listWidth = () => ($('cats').classList.contains('open') ? 0 : $('cats').offsetWidth);
   function findHome() {
     if (touch) { home = { r: W < H ? 118 : 86, y: 0 }; return; }
-    const tan = Math.tan(cam.fov * Math.PI / 360), clear = listWidth() ? 40 : 78; // room for the search and the buttons
-    const tx = tan * (W - listWidth() - (small() ? 24 : 40)) / H, ty = tan * (H - 2 * clear) / H;
-    home = { r: Infinity, y: 0 };
-    for (let y = 0; y <= 24; y += 4) {
-      let r = 0;
+    const list = listWidth(), away = pull(LONG), wide = H / 2 / tan(LONG);
+    // Spheres stay clear of the edges, the search box, the category list and the buttons.
+    const taken = [$('q'), $('cats'), ...document.querySelectorAll('footer button')].map(e => e.getBoundingClientRect()).filter(b => b.width);
+    const fits = (r, y) => {
       for (let i = 0; i < 72; i += 3) for (const m of nodes) {
-        const [u, v, w] = seen(m.pos, { x: 0, y, z: 0 }, TURN[i], TILT);
-        r = Math.max(r, w + Math.max((Math.abs(u) + m.r) / tx, (Math.abs(v) + m.r) / ty));
+        const [u, v, w] = seen(m.pos, { x: 0, y, z: 0 }, TURN[i], TILT), k = wide / (r * away - w);
+        const x = W / 2 + list / 2 + u * k, h = H / 2 - v * k, s = m.r * k + 4;
+        if (k < 0 || x < s + 8 || x > W - s - 8 || h < s + 8 || h > H - s - 8) return false;
+        if (taken.some(b => x + s > b.left && x - s < b.right && h + s > b.top && h - s < b.bottom)) return false;
       }
-      if (r < home.r) home = { r, y };
+      return true;
+    };
+    home = { r: 1000, y: 0 };
+    for (let y = -8; y <= 24; y += 4) {
+      if (!fits(home.r - .1, y)) continue;
+      let near = 30, far = home.r;
+      while (far - near > .1) { const r = (near + far) / 2; if (fits(r, y)) far = r; else near = r; }
+      home = { r: far, y };
     }
   }
 
+  // Choosing a doctrine or a category clears the stage: only what belongs to it stays, and the rest fades away.
+  const onStage = () => {
+    const sel = current && byId.get(current);
+    return sel ? nodes.filter(m => m.d === sel || sel.near.has(m.d.id)) : category ? nodes.filter(m => m.d.category === category) : null;
+  };
+  let hint = null, stage = null, lit = false; // hint: the doctrine the mouse rests on while the whole map shows
   function paint() {
     const sel = current && byId.get(current);
-    for (const m of nodes) m.on = sel ? (m.d === sel || sel.near.has(m.d.id) ? 1 : .13) : category ? (m.d.category === category ? 1 : .1) : 1;
-    nodes.forEach((m, i) => balls.setColorAt(i, c.copy(m.color).multiplyScalar(m.on)));
-    balls.instanceColor.needsUpdate = true;
-    const col = geo.attributes.color.array;
+    stage = onStage();
+    const near = hint !== null && nodes[hint].goal && nodes[hint].d, on = new Set(stage);
+    for (const m of nodes) {
+      m.goal = stage ? +on.has(m) : near && m.d !== near && !near.near.has(m.d.id) ? .4 : 1;
+      m.full = !stage ? m.r : on.has(m) ? m.staged * (m.d === near && m.d !== sel ? 1.35 : 1) : 0;
+    }
     lines.forEach(([a, b], i) => {
-      const A = nodes[a], B = nodes[b], family = A.d.parent === B.d.id || B.d.parent === A.d.id;
-      const s = sel ? (A.d === sel || B.d === sel ? .62 : .004) : category ? (A.on === 1 && B.on === 1 ? .3 : .004) : family ? .2 : A.d.parent || B.d.parent ? .012 : .05;
-      [A, B].forEach((m, k) => { col[i * 6 + k * 3] = m.color.r * s; col[i * 6 + k * 3 + 1] = m.color.g * s; col[i * 6 + k * 3 + 2] = m.color.b * s; });
+      const A = nodes[a], B = nodes[b], family = A.d.parent === B.d.id || B.d.parent === A.d.id, both = on.has(A) && on.has(B);
+      const aim = stage && near && near !== sel ? A.d === near || B.d === near ? 1.7 : .4 : 1; // on the stage, pointing picks out one doctrine's lines
+      glowGoal[i] = sel ? (A.d === sel || B.d === sel ? .5 * aim : both ? .035 * aim : 0) : category ? (both ? (family ? .3 : .16) * aim : 0)
+        : near && (A.d === near || B.d === near) ? .5
+          : (family ? REST[0] : A.d.parent || B.d.parent ? REST[1] : REST[2]) * (near ? .4 : 1);
     });
-    geo.attributes.color.needsUpdate = true;
+    lit = false;
     draw();
+  }
+  // Brings every sphere and line a step closer to how it should look.
+  function light(k) {
+    let busy = false;
+    const step = (x, to, near) => { if (x === to) return to; const y = x + (to - x) * k; if (Math.abs(y - to) < near) return to; busy = true; return y; };
+    nodes.forEach((m, i) => {
+      m.on = step(m.on, m.goal, .01); m.size = step(m.size, m.full, .01);
+      o.position.copy(m.pos); o.scale.setScalar(m.size); o.updateMatrix();
+      balls.setMatrixAt(i, o.matrix); balls.setColorAt(i, c.copy(m.color).multiplyScalar(m.on));
+    });
+    lines.forEach(([a, b], i) => {
+      const s = glow[i] = step(glow[i], glowGoal[i], .002);
+      [nodes[a], nodes[b]].forEach((m, j) => { shade[i * 6 + j * 3] = m.color.r * s; shade[i * 6 + j * 3 + 1] = m.color.g * s; shade[i * 6 + j * 3 + 2] = m.color.b * s; });
+    });
+    balls.instanceMatrix.needsUpdate = balls.instanceColor.needsUpdate = geo.attributes.color.needsUpdate = true;
+    lit = !busy;
   }
 
   const spans = new Map(), v = new T.Vector3();
@@ -4454,100 +4503,234 @@ function createMap() {
     if (!widths.has(key)) { pen.font = '500 ' + size + 'px "EB Garamond", Garamond, serif'; widths.set(key, Math.ceil(pen.measureText(text).width)); }
     return widths.get(key);
   };
-  document.fonts.ready.then(() => { widths.clear(); draw(); });
-  // Where two names cross, the one behind dims softly, and fades right out only while it is mostly covered.
-  // It comes back as they part, so nothing switches on or off.
+  document.fonts.ready.then(() => { widths.clear(); blocks.clear(); if (stage) setStage(true); else chooseTitles(); draw(); });
+  // Long names break into lines of even length.
+  const blocks = new Map();
+  function block(title, size, max) {
+    const key = size + '|' + max + title;
+    if (blocks.has(key)) return blocks.get(key);
+    const full = width(title, size), count = Math.ceil(full / max), parts = title.split(' ');
+    let text = title, w = full;
+    for (let limit = full / count; count > 1; limit += 6) {
+      const rows = [''];
+      for (const p of parts) { const row = rows[rows.length - 1], next = row ? row + ' ' + p : p; if (!row || width(next, size) <= limit) rows[rows.length - 1] = next; else rows.push(p); }
+      if (rows.length <= count) { text = rows.join('\n'); w = Math.max(...rows.map(x => width(x, size))); break; }
+    }
+    const b = { text, w, h: Math.ceil(size * 1.2) * text.split('\n').length };
+    blocks.set(key, b);
+    return b;
+  }
+  const sizeOf = kind => (small() ? [19, 16, 14.5] : [21, 17, 15.5])[kind];
+  // The part of the screen that is free for the map.
+  function room() {
+    const p = $('panel'), open = !p.hidden;
+    return { left: 8, right: open && !small() ? p.offsetLeft - 8 : W - 8, top: 72, bottom: open && small() ? p.offsetTop - 8 : $('pathbar').hidden ? H - 68 : H - 132 };
+  }
+  const buttons = () => [$('q'), $('cats'), $('pathbar'), ...document.querySelectorAll('footer button')].map(e => e.getBoundingClientRect()).filter(b => b.width)
+    .map(b => ({ l: b.left - 4, r: b.right + 4, t: b.top - 4, b: b.bottom + 4 }));
+  // Gives each name on the stage its own free spot beside its sphere. spots holds [sphere, x, y, radius], the most
+  // important first. Names without a free spot wait until someone points at their sphere.
+  function arrange(spots, taken, area) {
+    const places = new Map(), used = [...taken], max = small() ? 130 : 190;
+    const limit = spots.length < 14 ? 14 : Math.max(7, Math.min(16, Math.round((area.right - area.left) * (area.bottom - area.top) / 26000)));
+    const balls = spots.map(([, x, y, q]) => ({ l: x - q - 1, r: x + q + 1, t: y - q - 1, b: y + q + 1 }));
+    const hits = (list, a) => list.some(b => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t);
+    spots.forEach(([m, x, y, q]) => {
+      if (places.size >= limit) return;
+      const lead = m.d.id === current; // the chosen doctrine
+      const b = block(m.d.title, sizeOf(lead ? 0 : m.d.parent ? 2 : 1), !lead ? max : max * (small() ? 2.2 : 1.5)), w = b.w / 2 + 3, h = b.h;
+      for (const gap of !lead ? [3, 12] : [4, 12, 24]) for (const [sx, sy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [.7, .8], [-.7, .8], [.7, -.8], [-.7, -.8]]) {
+        const cx = x + sx * (q + gap + w), top = y + sy * (q + gap + h / 2) - h / 2, a = { l: cx - w, r: cx + w, t: top, b: top + h };
+        if (a.l < area.left || a.r > area.right || a.t < area.top || a.b > area.bottom || hits(used, a) || hits(balls, a)) continue;
+        used.push({ l: a.l - 3, r: a.r + 3, t: a.t - 2, b: a.b + 2 });
+        places.set(m, { x: cx - x, y: top - y, b });
+        return;
+      }
+      if (lead) places.cramped = true;
+      for (const [sx, sy] of !lead ? [] : [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+        const cx = x + sx * (q + 4 + w), top = y + sy * (q + 4 + h / 2) - h / 2;
+        if (cx - w < area.left || cx + w > area.right || top < area.top || top + h > area.bottom) continue;
+        places.set(m, { x: cx - x, y: top - y, b }); used.push({ l: cx - w, r: cx + w, t: top, b: top + h });
+        return;
+      }
+      if (lead) { // it always shows its name
+        const cx = Math.min(Math.max(x, area.left + w), area.right - w), top = Math.max(area.top - 8, Math.min(y + q + 4, area.bottom - h));
+        places.set(m, { x: cx - x, y: top - y, b });
+        used.push({ l: cx - w, r: cx + w, t: top, b: top + h });
+      }
+    });
+    return places;
+  }
+
+  // At rest only the most prominent and connected doctrines carry their names, chosen so that they hardly ever cross in a whole turn.
+  let titles = new Set();
+  function chooseTitles() {
+    titles = new Set();
+    if (touch) return;
+    const list = listWidth(), left = list + 20, away = pull(LONG), wide = H / 2 / tan(LONG), kept = [];
+    const weight = m => m.d.size * m.d.near.size;
+    const tracks = nodes.filter(m => !m.d.parent).sort((a, b) => weight(b) - weight(a)).flatMap(m => [false, true].map(above => {
+      const b = block(m.d.title, sizeOf(1), 170), w = b.w + 20, h = b.h + 2;
+      return { m, above, w, h, at: TURN.filter((_, i) => i % 2 === 0).map(a => {
+        const [u, v, d] = seen(m.pos, { x: 0, y: home.y, z: 0 }, a, TILT), k = wide / (home.r * away - d), y = H / 2 - v * k;
+        return [Math.min(Math.max(W / 2 + list / 2 + u * k, left + w / 2), W - w / 2 - 8), above ? y - m.r * k - 4 - h : y + m.r * k + 4];
+      }) };
+    }));
+    const cross = (a, b) => a.at.filter(([x, y], i) => Math.abs(x - b.at[i][0]) < (a.w + b.w) / 2 && y < b.at[i][1] + b.h && b.at[i][1] < y + a.h).length / a.at.length;
+    // The leading twelve may cross a little, so none of them is left out for a lesser name that happens to fit.
+    for (const [most, upTo] of [[.03, 24], [.2, 24], [.03, 99], [.1, 99]]) for (const t of tracks.slice(0, upTo)) {
+      if (kept.length >= 13 || kept.some(k => k.m === t.m)) continue;
+      if (kept.reduce((s, k) => s + cross(t, k), 0) <= most) kept.push(t);
+    }
+    for (const m of nodes) m.above = kept.some(k => k.m === m && k.above);
+    titles = new Set(kept.map(t => t.m));
+  }
+
   let fading = false;
-  function placeNames(want, sel, still, now) {
-    const sizes = small() ? [19, 16, 14.5] : [21, 17, 15.5], list = touch ? 0 : listWidth(), left = list ? list + 20 : 8; // clear of the category list
-    const right = !$('panel').hidden && !small() ? $('panel').offsetLeft : W; // and of the panel
-    const bottom = $('panel').hidden || !small() ? H : $('panel').offsetTop - 24, over = right < W ? 0 : 40;
-    const front = [], resting = [], shown = new Set(), most = calm ? 1 : Math.min(now - (placeNames.last || 0), 50) / 350;
+  function nameTag(m) {
+    const s = el('span');
+    s.style.color = 'color-mix(in srgb, ' + m.d.color + ' 30%, #f4f2ee)';
+    s.m = m; s.o = 0;
+    layer.append(s);
+    spans.set(m.d.id, s);
+    return s;
+  }
+  // Names fade in and out and glide to their spots. Where two cross, the one behind dims until they part.
+  function placeNames(want, still, now) {
+    const list = touch ? 0 : listWidth(), area = room(), left = Math.max(8, list ? list + 20 : 8), right = area.right, over = right < W - 8 ? 0 : 40;
+    const bottom = $('panel').hidden || !small() ? H : area.bottom - 16;
+    const first = !placeNames.last, dt = Math.min(now - (placeNames.last || 0), 50), most = calm || first ? 1 : dt / 300, glide = calm || first ? 1 : 1 - Math.exp(-dt / 90);
+    const front = [], resting = [], shown = new Set();
     placeNames.last = now;
     fading = false;
     want.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     for (const [rank, , m] of want) {
-      const inside = m.x > -40 && m.x < right + over && m.y > 40 && m.y < bottom;
+      shown.add(m.d.id);
+      const place = stage && m.place, kind = rank < 2 ? 0 : m.d.parent ? 2 : 1, inside = m.x > -40 && m.x < right + over && m.y > (stage ? 0 : 40) && m.y < bottom + (stage ? 30 : 0);
       if (!inside && !spans.has(m.d.id)) continue;
-      const kind = rank < 2 ? 0 : m.d.parent ? 2 : 1, full = width(m.d.title, sizes[kind]) + 14, w = Math.min(full, right - left - 8), h = full > w ? 44 : 22;
-      const x = Math.min(Math.max(m.x, left + w / 2), right - w / 2 - 8);
-      const y = m.d === sel && small() ? Math.max(m.y - m.px - h - 6, 60) : m.y + m.px + 4; // above, clear of the path bar
+      const b = place && (kind || m.d.id === current) ? place.b : block(m.d.title, sizeOf(kind), stage ? 260 : titles.has(m) && kind ? 170 : right - left), w = b.w + (place ? 2 : 14), h = Math.max(22, b.h + 1);
+      let x = m.x + (place ? place.x : 0);
+      const y = m.y + (place ? place.y : m.above && !stage ? -m.px - 4 - h : m.px + 4);
+      x = Math.min(Math.max(x, left + w / 2), right - w / 2);
       let crossed = 0, buried = 0;
       for (const f of front) {
-        const across = Math.min((f.w + w) / 2 - Math.abs(f.x - x), w), down = Math.min((f.y < y ? f.h : h) - Math.abs(f.y - y), h);
+        const across = Math.min((f.w + w) / 2 - Math.abs(f.x - x), w), down = Math.min(f.y + f.h, y + h) - Math.max(f.y, y);
         if (across <= 0 || down <= 0) continue;
         crossed = Math.max(crossed, Math.min(1, across / 12, down / 8) * f.o);
         buried += across * down / (w * h) * f.o;
       }
       // Near the edge of the screen a name fades instead of jumping in or out.
-      const edge = Math.max(0, Math.min(1, (m.x + 40) / 40, (right + over - m.x) / (over || 20), (m.y - 40) / 20, (bottom - m.y) / 20));
+      const edge = Math.max(0, Math.min(1, (m.x + 40) / 40, (right + over - m.x) / (over || 20), (m.y - (stage ? 0 : 40)) / 20, (bottom + (stage ? 30 : 0) - m.y) / 20));
       // On a resting phone or tablet only names that are clear of each other show.
       const clear = inside && (rank < 2 || !resting.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < h));
       if (clear) resting.push([x, y, w]);
-      const goalO = touch && still ? +clear : (rank < 2 ? 1 : (1 - .6 * crossed) * Math.max(0, 1 - Math.max(0, buried - .1) / .3)) * edge;
+      const goalO = touch && still && !stage ? +clear : (rank < 2 ? 1 : (1 - .6 * crossed) * Math.max(0, 1 - Math.max(0, buried - .1) / .3) * (m.goal || 1)) * edge;
       if (goalO) front.push({ x, y, w, h, o: goalO });
       let s = spans.get(m.d.id);
       if (!s && goalO < .02) continue;
-      if (!s) { s = nameTag(m); s.o = placeNames.ready ? 0 : goalO; }
+      if (!s) { s = nameTag(m); if (first) s.o = goalO; }
+      // A name that is already showing glides to a new spot; a new one starts in place.
+      const to = [x - m.x, y - m.y], g = s.o < .05 || !stage && !s.glide ? 1 : glide;
+      s.at = s.at && g < 1 ? s.at.map((n, i) => n + (to[i] - n) * g) : to;
+      s.glide = Math.abs(s.at[0] - to[0]) + Math.abs(s.at[1] - to[1]) > .5;
+      if (!s.glide) s.at = to;
       s.o += Math.max(-most, Math.min(most, goalO - s.o));
-      if (s.o !== goalO) fading = true;
-      dress(s, kind, full > w ? w : 0);
-      s.style.opacity = s.o.toFixed(3);
-      s.style.zIndex = rank < 2 ? 999 : Math.round((1 - m.z) * 90000);
-      put(s, x - (full > w ? w : full - 14) / 2, y, still && !fading);
-      if (s.o > .01 || goalO > .01) shown.add(m.d.id);
+      if (s.o !== goalO || s.glide) fading = true;
+      s.className = ['chosen', 'big', ''][kind];
+      if (s.textContent !== b.text) s.textContent = b.text;
+      s.style.zIndex = rank < 2 ? 999999 : Math.round((1 - m.z) * 90000);
+      s.half = b.w / 2;
+      put(s, still && !fading);
     }
-    placeNames.ready = true;
-    return shown;
-  }
-  function nameTag(m) {
-    const s = el('span', { textContent: m.d.title });
-    s.style.color = 'color-mix(in srgb, ' + m.d.color + ' 30%, #f4f2ee)';
-    layer.append(s);
-    spans.set(m.d.id, s);
-    return s;
-  }
-  function dress(s, kind, wrap) {
-    s.className = ['chosen', 'big', ''][kind];
-    s.style.width = wrap ? wrap + 'px' : '';
-    s.style.whiteSpace = wrap ? 'normal' : '';
+    // Names that no longer belong here fade out with their spheres.
+    for (const [id, s] of spans) if (!shown.has(id)) {
+      s.o = Math.max(0, s.o - most);
+      if (s.o) { fading = true; put(s); } else { s.remove(); spans.delete(id); }
+    }
   }
   // Whole pixels once the map rests, so the letters are sharp.
-  const put = (s, x, y, still) => { s.style.transform = still ? `translate(${Math.round(x)}px,${Math.round(y)}px)` : `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; };
+  function put(s, still) {
+    const x = s.m.x + s.at[0] - s.half, y = s.m.y + s.at[1];
+    s.style.opacity = s.o.toFixed(3);
+    s.style.transform = still ? `translate(${Math.round(x)}px,${Math.round(y)}px)` : `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  }
   function labels(still, now) {
-    const sel = current && byId.get(current), want = [];
-    nodes.forEach((m, i) => {
+    const want = [], close = touch || view.r < home.r * .75;
+    nodes.forEach(m => {
       v.copy(m.pos).project(cam);
       m.x = (v.x + 1) * W / 2; m.y = (1 - v.y) * H / 2; m.z = v.z;
-      m.px = m.r / (cam.position.distanceTo(m.pos) * Math.tan(cam.fov * Math.PI / 360)) * H / 2;
-      if (v.z > 1 || m.on < 1) return;
-      const rank = m.d === sel ? 0 : i === hover ? 1 : !m.d.parent ? 2 : sel ? 3 : category ? 4 : view.r < 46 ? 5 : 9;
+      m.px = m.size / (cam.position.distanceTo(m.pos) * Math.tan(cam.fov * Math.PI / 360)) * H / 2;
+    });
+    if (stage && still && moved3d) { // after a drag or a zoom every name finds a new free spot
+      moved3d = false;
+      seat(arrange(ranked(stage).map(m => [m, m.x, m.y, m.px]), buttons(), room()));
+    }
+    nodes.forEach((m, i) => {
+      if (m.z > 1 || !m.goal) return;
+      const rank = m.d.id === current ? 0 : i === hover ? 1 : stage ? (m.place ? 3 : 9) : m.d.parent ? (view.r < 46 ? 5 : 9) : close || titles.has(m) ? 2 : 9;
       if (rank < 9) want.push([rank, m.z, m]);
     });
-    const shown = placeNames(want, sel, still, now);
-    for (const [id, s] of spans) if (!shown.has(id)) { s.remove(); spans.delete(id); }
+    placeNames(want, still, now);
   }
 
   // The map shifts so an open panel never covers the chosen doctrine.
-  function frameShift() {
+  function middle() {
     const p = $('panel');
-    if (p.hidden) {
-      const list = $('cats'), beside = list.offsetWidth && !list.classList.contains('open');
-      return beside ? cam.setViewOffset(W, H, -list.offsetWidth / 2, 0, W, H) : cam.clearViewOffset();
-    }
-    if (small()) cam.setViewOffset(W, H, 0, (H - p.offsetTop) / 2 - 20, W, H);
-    else cam.setViewOffset(W, H, p.offsetWidth / 2, 0, W, H);
+    if (p.hidden) return [(W + listWidth()) / 2, H / 2];
+    return small() ? [W / 2, p.offsetTop / 2 + 20] : [p.offsetLeft / 2, H / 2];
   }
-  // Moves back or closer until every sphere of the chosen category is in the open part of the screen.
-  function frameCategory() {
-    const p = $('panel'), open = !p.hidden, wide = Math.min((open && !small() ? p.offsetLeft : W) * .8, touch ? W : W - listWidth() - 40), high = (open && small() ? p.offsetTop - 60 : H) * .7;
-    const tan = Math.tan(cam.fov * Math.PI / 360), tx = tan * wide / H, ty = tan * high / H;
-    const back = new T.Vector3(Math.sin(goal.p) * Math.sin(goal.a), Math.cos(goal.p), Math.sin(goal.p) * Math.cos(goal.a));
-    const side = new T.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(side);
-    const at3 = nodes.filter(m => m.d.category === category).map(m => [m.pos.dot(side), m.pos.dot(up), m.pos.dot(back)]);
-    const mid = k => { const l = at3.map(q => q[k]); return (Math.min(...l) + Math.max(...l)) / 2; }, x = mid(0), y = mid(1), z = mid(2);
-    goal.t.set(0, 0, 0).addScaledVector(side, x).addScaledVector(up, y).addScaledVector(back, z);
-    goal.r = Math.min(Math.max(...at3.map(q => q[2] - z + Math.max(Math.abs(q[0] - x) / tx, Math.abs(q[1] - y) / ty)), 32), FARTHEST);
+  function frameShift() {
+    const [x, y] = middle();
+    cam.setViewOffset(W, H, W / 2 - x, H / 2 - y, W, H);
+  }
+
+  // ── The stage ──
+  let moved3d = false, stageR = 0;
+  const seat = places => { for (const m of nodes) m.place = places.get(m); };
+  // The chosen doctrine first, then the one it belongs to, its own sub-doctrines, and the rest by prominence.
+  const ranked = list => {
+    const d = current && byId.get(current), rank = m => (!d ? 0 : m.d === d ? -3 : m.d.id === d.parent ? -2 : m.d.parent === d.id ? -1 : 0);
+    return [...list].sort((a, b) => rank(a) - rank(b) || (b.d.size || 0) - (a.d.size || 0));
+  };
+  // On the stage no sphere is too small to read or tap, or so large that it takes over.
+  // k is how many pixels one step in the map takes up where the sphere stands.
+  const fullSize = (m, k) => {
+    const [least, most] = m.d.id === current ? [15, 24] : m.d.parent ? [5, 9] : [8, 20], px = k * (small() ? 1.6 : 1); // less in the narrow strip on a phone
+    return Math.min(Math.max(m.r, least / px), most / px);
+  };
+  // Looks for the calmest view of the doctrines on the stage: all of them in the open part of the screen, as many
+  // names as possible clear of each other, and no more turning than that takes.
+  function setStage(still) {
+    const list = ranked(stage), area = room(), taken = buttons(), [cx, cy] = middle();
+    const wide = Math.max((area.right - area.left) * .6, area.right - area.left - 150), high = Math.max((area.bottom - area.top) * .6, area.bottom - area.top - 90);
+    const mid = [(area.left + area.right) / 2 - cx, cy - (area.top + area.bottom) / 2]; // centers the group in the open part
+    let best = null;
+    for (const p of still ? [goal.p] : [.85, .65, 1.1, 1.35, 1.5]) for (let i = 0; i < (still ? 1 : 12); i++) {
+      const turn = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, a = goal.a + turn;
+      const flat = list.map(m => seen(m.pos, { x: 0, y: 0, z: 0 }, a, p));
+      const [u, h, w] = [0, 1, 2].map(k => { const l = flat.map(q => q[k]); return (Math.min(...l) + Math.max(...l)) / 2; });
+      const look = r => {
+        const lens = lensAt(r), far = r * pull(lens), f = H / 2 / tan(lens), x = u - mid[0] / scaleAt(r), y = h - mid[1] / scaleAt(r);
+        return q => { const k = f / (far - q[2] + w); return [(q[0] - x) * k, (q[1] - y) * k, k]; };
+      };
+      const fits = r => { const at = look(r); return flat.every(q => { const [x, y, k] = at(q); return k > 0 && Math.abs(x - mid[0]) < wide / 2 && Math.abs(y - mid[1]) < high / 2; }); };
+      let near = 30, far = 600;
+      if (fits(near)) far = near;
+      while (far - near > .5) { const r = (near + far) / 2; if (fits(r)) far = r; else near = r; }
+      const at = look(far), big = scaleAt(far);
+      const places = arrange(list.map((m, j) => {
+        const [x, y, k] = at(flat[j]);
+        return [m, cx + x, cy - y, fullSize(m, k) * k];
+      }), taken, area);
+      const score = places.size * 10 - (places.cramped ? 60 : 0) - far * .25 - Math.abs(turn) * 5 - Math.abs(p - .85) * 8;
+      if (!best || score > best.score) best = { score, a, p, r: far, places, sizes: list.map((m, j) => fullSize(m, at(flat[j])[2])), u: u - mid[0] / big, h: h - mid[1] / big, w };
+    }
+    const { a, p } = best, flat = best.w * Math.sin(p) - best.h * Math.cos(p);
+    goal.a = a; goal.p = p; goal.r = stageR = best.r;
+    goal.t.set(best.u * Math.cos(a) + flat * Math.sin(a), best.h * Math.sin(p) + best.w * Math.cos(p), flat * Math.cos(a) - best.u * Math.sin(a));
+    seat(best.places);
+    list.forEach((m, j) => { m.staged = best.sizes[j]; });
+    moved3d = false;
   }
 
   // The cosmos turns while nobody is using it. Any click, tap, scroll or key stops it, and it
@@ -4568,19 +4751,25 @@ function createMap() {
     last = now;
     // Eases into and out of the turn, and holds still under the mouse so a sphere is easy to choose.
     // A mouse left lying on a sphere does not hold it for long.
-    if (turning && hover !== null && now - pointed > 2500) { hover = null; box.style.cursor = ''; }
+    if (turning && hover !== null && now - pointed > 2500) point(null);
     const speed = turning && hover === null ? .07 : 0;
     spin += (speed - spin) * (1 - Math.exp(-dt * (speed ? 1.2 : 5)));
     if (!speed && spin < .0005) spin = 0;
     goal.a += dt * spin;
     view.a += (goal.a - view.a) * k; view.p += (goal.p - view.p) * k; view.r += (goal.r - view.r) * k; view.t.lerp(goal.t, k);
-    cam.position.set(view.r * Math.sin(view.p) * Math.sin(view.a), view.r * Math.cos(view.p), view.r * Math.sin(view.p) * Math.cos(view.a)).add(view.t);
+    // In a small window the same lines share less room, so they soften to keep the map from glaring.
+    strokes.opacity = touch || stage ? 1 : Math.min(1, (H / 20 / tan(NORMAL) / view.r) ** .6);
+    const lens = lensAt(view.r), far = view.r * pull(lens);
+    if (lens !== cam.fov) { cam.fov = lens; cam.updateProjectionMatrix(); }
+    cam.position.set(far * Math.sin(view.p) * Math.sin(view.a), far * Math.cos(view.p), far * Math.sin(view.p) * Math.cos(view.a)).add(view.t);
     cam.lookAt(view.t);
+    sun.position.set(.9 * Math.sin(view.a + .3), 1, .9 * Math.cos(view.a + .3)); // the light comes from above, on the viewer's side
     cam.updateMatrixWorld();
+    if (!lit) light(calm ? 1 : 1 - Math.exp(-dt * 8));
     gl.render(scene, cam);
     const moving = turning || speed || spin || Math.abs(goal.a - view.a) + Math.abs(goal.p - view.p) > .0005 || Math.abs(goal.r - view.r) > .02 || goal.t.distanceTo(view.t) > .02;
     labels(!moving, now);
-    if (moving || fading) draw();
+    if (moving || fading || !lit) draw();
   }
   function draw() { if (!drawing) { if (performance.now() - last > 100) last = performance.now() - 16; drawing = requestAnimationFrame(frame); } }
 
@@ -4593,7 +4782,8 @@ function createMap() {
     gl.setSize(W, H);
     frameShift();
     cam.updateProjectionMatrix();
-    draw();
+    if (stage) setStage(true); else chooseTitles();
+    paint();
   }
   new ResizeObserver(resize).observe(box);
 
@@ -4602,11 +4792,20 @@ function createMap() {
     let best = null, score = Infinity;
     const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     nodes.forEach((m, i) => {
-      if (m.z > 1 || (m.on < 1 && category && !current)) return;
-      const d = Math.hypot(m.x - x, m.y - y), s = Math.max(0, d - m.px) + m.z * 5 + (m.on < 1 ? 8 : 0);
+      if (m.z > 1 || !m.goal) return;
+      const d = Math.hypot(m.x - x, m.y - y), s = Math.max(0, d - m.px) + m.z * 5;
       if (d < m.px + reach && s < score) { best = i; score = s; }
     });
     return best;
+  }
+  // The name shows at once. Related doctrines light up only when the mouse rests, so crossing the map stays calm.
+  let pause;
+  function point(i) {
+    hover = i;
+    box.style.cursor = i === null ? '' : 'pointer';
+    clearTimeout(pause);
+    pause = setTimeout(() => { if (hint !== i) { hint = i; paint(); } }, 140);
+    draw();
   }
   const fingers = new Map();
   let moved = 0, spread = 0;
@@ -4620,7 +4819,7 @@ function createMap() {
   box.addEventListener('pointermove', e => {
     const f = fingers.get(e.pointerId);
     if (!f) {
-      if (e.pointerType === 'mouse') { pointed = performance.now(); const h = pick(e, 6); if (h !== hover) { hover = h; box.style.cursor = h === null ? '' : 'pointer'; draw(); } }
+      if (e.pointerType === 'mouse') { pointed = performance.now(); const h = pick(e, 6); if (h !== hover) point(h); }
       return;
     }
     const dx = e.clientX - f.x, dy = e.clientY - f.y;
@@ -4630,6 +4829,7 @@ function createMap() {
     if (moved < 6) return;
     goal.a -= dx * .006;
     goal.p = Math.min(Math.max(goal.p - dy * .005, .1), 2.6);
+    moved3d = true;
     draw();
   });
   const lift = e => {
@@ -4637,11 +4837,13 @@ function createMap() {
     const i = pick(e, e.pointerType === 'mouse' ? 6 : 20);
     if (i !== null) openDoctrine(nodes[i].d.id);
   };
-  box.addEventListener('pointerleave', () => { if (hover !== null) { hover = null; box.style.cursor = ''; draw(); } });
+  box.addEventListener('pointerleave', () => { if (hover !== null) point(null); });
   box.addEventListener('pointerup', lift);
   box.addEventListener('pointercancel', lift);
   box.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .002)); }, { passive: false });
-  function zoom(f) { goal.r = Math.min(Math.max(goal.r * f, 9), Math.max(home.r, FARTHEST)); draw(); }
+  function zoom(f) { goal.r = Math.min(Math.max(goal.r * f, 9), farthest()); moved3d = true; draw(); }
+  // Far enough to see everything with some room around it, and no farther.
+  const farthest = () => (stage ? stageR * 1.3 : touch ? 200 : home.r * 1.25);
 
   gl.domElement.addEventListener('webglcontextlost', e => e.preventDefault());
   gl.domElement.addEventListener('webglcontextrestored', () => paint());
@@ -4650,15 +4852,21 @@ function createMap() {
   paint();
   return {
     paint, nodes,
+    // Lights up one doctrine on the map while its name in the info box is pointed at.
+    spot(id) { const i = id ? at.get(id) : null; if (!touch && i !== hover && (i === null || nodes[i].goal)) point(i); },
     rest,
-    focus(id) {
+    focus() {
       rest();
-      if (id) { const m = nodes[at.get(id)]; goal.t.copy(m.pos); goal.r = touch ? (m.d.parent ? 32 : 44) : m.d.parent ? 37 : 51; }
-      else if (category) frameCategory();
+      point(null);
+      clearTimeout(pause);
+      hint = null;
+      stage = onStage();
       frameShift();
+      if (stage) setStage();
+      else { if (!touch) { findHome(); chooseTitles(); } goal.t.set(0, home.y, 0); goal.r = touch ? 80 : home.r; goal.p = .85; }
       paint();
     },
-    reset() { goal.t.set(0, home.y, 0); goal.r = home.r; goal.p = .85; draw(); },
+    reset() { if ($('panel').hidden) findHome(); goal.t.set(0, home.y, 0); goal.r = home.r; goal.p = .85; draw(); },
   };
 }
 
