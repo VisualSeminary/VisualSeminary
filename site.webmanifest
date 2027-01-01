@@ -54,6 +54,18 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "Cosmos",
+      "short_name": "Cosmos",
+      "description": "See the doctrines of the Christian faith as one connected whole",
+      "url": "/cosmos/",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
