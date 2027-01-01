@@ -134,6 +134,17 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
 @media(max-width:374px){footer{gap:6px}footer button{font-size:4.7vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* On a computer the search box stands next to the crest, and the buttons on the left edge of the category list, so nothing is
+   above or below the map. app.js sets this class. Menus open from there, and the copyright line takes the other corner. */
+.column{--start:calc(18px + env(safe-area-inset-left))}
+.column #search{left:calc(var(--start) + 76px);width:min(400px,100% - 76px - 18px - var(--edge))}
+.column footer,.column #paths{left:var(--start);right:auto;margin:0}
+.column #rights{left:auto;right:calc(18px + env(safe-area-inset-right));text-shadow:0 0 3px var(--back),0 0 5px var(--back)}
+@media(min-width:761px){.column #pathbar{left:var(--start);right:auto;margin:0}}
+body:not(.reading) .column #pathbar{left:var(--start);right:auto;margin:0}
+/* In a lower window the study path stands beside the buttons, so it does not cover the category list. */
+@media(max-height:759px){body:not(.reading) .column #pathbar{left:calc(var(--start) + 272px);bottom:calc(var(--edge) - 8px)}.column #pathbar:not([hidden])~#rights{display:none}}
+
 /* On paper: the open doctrine alone, black on white, with the crest above it and the copyright line below. */
 @page{margin:18mm 20mm}
 @media print{
@@ -4553,17 +4564,20 @@ function createMap() {
     return NORMAL + (LONG - NORMAL) * s * s * (3 - 2 * s);
   };
   const listWidth = () => ($('cats').classList.contains('open') || !$('cats').offsetWidth ? 0 : $('cats').offsetLeft + $('cats').offsetWidth);
-  let controls = [];
+  let controls = [], edges = []; // where the search box and the buttons are, and the room above and below the map
   function findHome() {
     align();
     const boxes = list => list.map(e => e.getBoundingClientRect()).filter(b => b.width);
     controls = boxes([$('q'), ...document.querySelectorAll('footer button')]);
     if (touch) { home = { r: W < H ? 118 : 86, y: 0 }; return; }
     const list = listWidth(), away = pull(LONG), wide = H / 2 / tan(LONG);
-    // Spheres stay clear of the edges, the crest and the category list. The search box and the buttons stand on the
-    // center line, right above and below the map: to keep the map large, now and then a sphere may pass behind them.
+    // Spheres stay clear of the edges, the crest and the category list. In a narrow window the search box and the buttons
+    // stand right above and below the map: to keep the map large, now and then a sphere may pass behind them. In a wider
+    // one they stand at the left, and the map keeps the same size and place.
     const taken = boxes([$('cats'), document.querySelector('.brand')]);
-    const same = JSON.stringify([W, H, ...[...taken, ...controls].flatMap(b => [b.left, b.top, b.right, b.bottom])]);
+    const x = (W + list) / 2, e = small() ? 14 : 16, half = small() ? 4 : 6, far = Math.min(200, x - 98, W - x - e), bar = (left, right, top) => ({ left, right, top, bottom: top + 40 });
+    edges = W > 640 ? [bar(x - far, x + far, e), bar(x - half - 124, x - half, H - e - 40), bar(x + half, x + half + 124, H - e - 40)] : controls;
+    const same = JSON.stringify([W, H, ...[...taken, ...edges].flatMap(b => [b.left, b.top, b.right, b.bottom])]);
     if (same === findHome.same) return;
     findHome.same = same;
     const BEHIND = 2; // how many of all spheres may be there at a time, on average over a whole turn
@@ -4574,7 +4588,7 @@ function createMap() {
         const x = W / 2 + list / 2 + u * k, h = H / 2 - v * k, s = size * k + 4;
         if (k < 0 || x < s + 8 || x > W - s - 8 || h < s + 8 || h > H - s - 8) return false;
         if (taken.some(b => x + s > b.left && x - s < b.right && h + s > b.top && h - s < b.bottom)) return false;
-        if (controls.some(b => x > b.left && x < b.right && h > b.top && h < b.bottom) && ++behind > BEHIND * 24) return false;
+        if (edges.some(b => x > b.left && x < b.right && h > b.top && h < b.bottom) && ++behind > BEHIND * 24) return false;
       }
       return true;
     };
@@ -4737,7 +4751,7 @@ function createMap() {
         return [Math.min(Math.max(W / 2 + list / 2 + u * k, left + w / 2), W - w / 2 - 8), above ? y - m.r * k - 4 - h : y + m.r * k + 4];
       }) };
     }));
-    const hidden = t => t.at.filter(([x, y]) => controls.some(b => x + t.w / 2 > b.left && x - t.w / 2 < b.right && y + t.h > b.top && y < b.bottom)).length / t.at.length;
+    const hidden = t => t.at.filter(([x, y]) => edges.some(b => x + t.w / 2 > b.left && x - t.w / 2 < b.right && y + t.h > b.top && y < b.bottom)).length / t.at.length;
     const cross = (a, b) => a.at.filter(([x, y], i) => Math.abs(x - b.at[i][0]) < (a.w + b.w) / 2 && y < b.at[i][1] + b.h && b.at[i][1] < y + a.h).length / a.at.length;
     // The leading twelve may cross a little, so none of them is left out for a lesser name that happens to fit.
     for (const [most, upTo] of [[.03, 24], [.2, 24], [.03, 99], [.1, 99]]) for (const t of tracks.slice(0, upTo)) {
@@ -4854,7 +4868,8 @@ function createMap() {
     return small() ? [W / 2, strip() / 2 + 20] : [p.offsetLeft / 2, H / 2];
   }
   // The search box, the buttons and the menus stand on the same center line as the map.
-  const align = () => $('app').style.setProperty('--axis', middle()[0] + 'px');
+  // On a computer they stand at the left edge instead.
+  const align = () => { $('app').classList.toggle('column', !touch && W > 640); $('app').style.setProperty('--axis', middle()[0] + 'px'); };
   function frameShift() {
     const [x, y] = middle();
     align();
