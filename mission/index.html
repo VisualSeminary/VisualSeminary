@@ -292,7 +292,7 @@ body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
 .footer .footer-emblem{width:128px;height:auto}
 .footer .footer-brand{margin-bottom:2.2rem}.footer .footer-links-row{margin-bottom:2.2rem}
 @media (max-width:720px){.content .footer,.footer{margin-top:7.5rem}.footer .footer-emblem{width:112px}}
-.page{--edge:48px;--step:40px;--gap:64px;--foot:48px;--rest:160px;--top:176px;justify-content:flex-start;padding:calc(var(--top) + var(--safe-top)) calc(var(--edge) + var(--safe-right)) calc(83px + var(--safe-bottom)) calc(var(--edge) + var(--safe-left))!important}
+.page{--edge:48px;--step:40px;--gap:64px;--foot:48px;--rest:160px;--top:11rem;justify-content:flex-start;padding:calc(var(--top) + var(--safe-top)) calc(var(--edge) + var(--safe-right)) calc(83px + var(--safe-bottom)) calc(var(--edge) + var(--safe-left))!important}
 .content{flex:1 0 auto;display:flex;flex-direction:column}
 .site-nav{padding-left:calc(45.3px + var(--safe-left));padding-right:calc(47.3px + var(--safe-right))}
 .hero-rule,.page-rule{margin:0 auto!important}
@@ -302,9 +302,9 @@ body.light-mode .contact-email-link::after{background:rgba(23,21,26,.4)}
 @media (max-width:480px){.footer .footer-links-row{gap:clamp(.4rem,2.6vw,.8rem)}}
 .footer .footer-emblem-link{display:inline-flex;line-height:0}
 .footer .footer-rule{margin:0 auto calc(var(--foot) - 5.5px)}.footer .footer-copy{line-height:1.5}
-@media (max-width:720px){.page{--edge:24px;--step:36px;--gap:56px;--foot:40px;--rest:120px;--top:148px;padding-bottom:calc(58px + var(--safe-bottom))!important}}
+@media (max-width:720px){.page{--edge:24px;--step:36px;--gap:56px;--foot:40px;--rest:120px;--top:9.25rem;padding-bottom:calc(58px + var(--safe-bottom))!important}}
 @media (max-width:480px){.site-nav{padding-left:calc(21.6px + var(--safe-left));padding-right:calc(23.6px + var(--safe-right))}}
-@media (max-width:375px){.page{--edge:20px;--top:140px}.site-nav{padding-left:calc(17.8px + var(--safe-left));padding-right:calc(19.6px + var(--safe-right))}}
+@media (max-width:375px){.page{--edge:20px;--top:8.75rem}.site-nav{padding-left:calc(17.8px + var(--safe-left));padding-right:calc(19.6px + var(--safe-right))}}
 .page-header{margin-bottom:var(--gap)}
 .page-title{line-height:1.06;margin:-.2345em 0 calc(var(--step) - .1755em)}
 .prose-section{margin:0 0 calc(var(--gap) - .54rem)}
@@ -331,6 +331,11 @@ html{scroll-padding-top:130px}
 /* A phone on its side has little height, so there the bar scrolls away with the page. */
 @media (max-height:500px) and (max-width:1080px){body{position:relative}.site-nav,.vs-theme-toggle{position:absolute}}
 @media print{.content>main{display:block}}
+/* Accessibility: a visible focus ring on the light and dark button, and rows that wrap instead of running off the screen when a reader enlarges or spaces out the text. */
+.vs-theme-toggle:focus-visible,body.light-mode .vs-theme-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nav-links{flex-wrap:wrap;justify-content:flex-end;row-gap:0}
+.footer .footer-links-row{flex-wrap:wrap;row-gap:0}
+@media (max-width:340px){.footer .footer-links-row{column-gap:6px}}
 </style>
 </head>
 <body>
@@ -343,7 +348,7 @@ html{scroll-padding-top:130px}
   </ul>
 </nav>
 
-<button class="vs-theme-toggle" id="vsThemeToggle" type="button" aria-label="Toggle light mode" title="Toggle light mode">
+<button class="vs-theme-toggle" id="vsThemeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
   <svg class="vs-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
   </svg>
@@ -416,6 +421,9 @@ html{scroll-padding-top:130px}
       body.classList.remove('light-mode');
       metaThemes.forEach(function(m) { m.setAttribute('content', '#07070a'); });
     }
+    var label = mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
   }
 
   var saved = null;
