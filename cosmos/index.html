@@ -13,10 +13,10 @@
 <meta property="og:title" content="Systematic Theology Cosmos">
 <meta property="og:description" content="Explore 328 Reformed doctrines in an interactive 3D map, with Scripture and confession references.">
 <meta property="og:url" content="https://visualseminary.org/cosmos/">
-<meta property="og:image" content="https://visualseminary.org/og-image.png">
+<meta property="og:image" content="https://visualseminary.org/cosmos/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Visual Seminary: beautiful tools for serious theology">
+<meta property="og:image:alt" content="Systematic Theology Cosmos, by Visual Seminary">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4">
@@ -49,7 +49,7 @@ header>*{pointer-events:auto}
 .brand{position:absolute;top:0;left:calc(var(--edge) + env(safe-area-inset-left))}.brand .crest{width:62px}
 
 #search{--reach:min(200px,var(--axis) - 98px - env(safe-area-inset-left),100% - var(--axis) - var(--edge));position:absolute;top:0;left:calc(var(--axis) - var(--reach));width:calc(2*var(--reach))}
-#q{display:block;width:100%;height:var(--tall);border:1px solid var(--line);border-radius:0;background:rgba(7,7,10,.86);padding:0 16px;appearance:none}
+#q{display:block;width:100%;height:var(--tall);border:1px solid var(--line);border-radius:0;background:var(--back);padding:0 16px;appearance:none}
 #q::placeholder{color:var(--mute);font-style:italic;opacity:1}#q::-webkit-search-cancel-button{appearance:none;width:14px;height:14px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23f4f2ee' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2.5 2.5l9 9M11.5 2.5l-9 9'/%3E%3C/svg%3E")}#q:focus{outline:none;border-color:rgba(var(--ink),.75)}
 #results{position:absolute;top:calc(var(--tall) + 12px);left:0;right:0;max-height:60vh;overflow:auto;padding:14px}
 #results button{display:block;min-height:44px;width:100%;text-align:left;padding:8px 14px;line-height:1.3}#results button.on{background:rgba(var(--ink),.09);color:#fff}
@@ -65,7 +65,7 @@ header>*{pointer-events:auto}
 .reading #cats:not(.open){display:none}
 i.dot{flex:none;width:9px;height:9px;border-radius:50%;display:inline-block}
 footer{position:absolute;z-index:4;bottom:calc(var(--edge) + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-footer button{border:1px solid var(--line);background:rgba(7,7,10,.86);height:var(--tall);min-width:124px;padding:0 17px;font-size:1rem;color:var(--text);transition:border-color .3s}#catsbtn{display:none}#catsbtn.chosen{align-items:center;justify-content:center;gap:9px;border-color:rgba(var(--ink),.75);color:#fff}
+footer button{border:1px solid var(--line);background:var(--back);height:var(--tall);min-width:124px;padding:0 17px;font-size:1rem;white-space:nowrap;color:var(--text);transition:border-color .3s}#catsbtn{display:none}#catsbtn.chosen{align-items:center;justify-content:center;gap:9px;border-color:rgba(var(--ink),.75);color:#fff}
 footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
 
 /* One quiet line under the category list, level with the buttons. It gives way while someone reads, and on small screens. */
@@ -105,12 +105,12 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
 }
 @media(pointer:coarse){:root{--tall:44px}#cats button{height:44px}}
 @media(min-width:761px){.reading header{right:min(540px,44vw)}.reading #app{--axis:calc((100% - min(540px,44vw))/2)}}
-/* A computer always keeps the list on the left. In a low window its lines move closer together. */
+/* A computer keeps the list on the left, unless the window is as narrow as a phone. In a low window its lines move closer together. */
 @media(pointer:fine) and (max-height:620px){#cats button{font-size:clamp(13.5px,calc((100vh - 190px)/24),17px)}}
-@media(pointer:coarse) and (max-width:1100px),(pointer:coarse) and (max-height:620px){
+@media(pointer:coarse) and (max-width:1100px),(pointer:coarse) and (max-height:620px),(max-width:640px){
  #catsbtn{display:block}#catsbtn.chosen{display:flex}#cats{display:none}
  #cats.open{display:flex;top:auto;bottom:calc(var(--edge) + var(--tall) + 12px + env(safe-area-inset-bottom));transform:none;max-height:calc(100% - 2*(var(--edge) + var(--tall) + 12px));padding:14px;overflow:auto;z-index:9}
- #cats button{padding:0 14px;font-size:18px;flex:none}
+ #cats button{height:var(--tall);padding:0 14px;font-size:18px;flex:none}
 }
 @media(max-width:760px){
  #labels span{font-size:14.5px}#labels span.big{font-size:16px}#labels span.chosen{font-size:19px}
@@ -120,14 +120,36 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
  #entry{padding-top:20px;padding-bottom:44px}#entry p{font-size:18.88px}#entry h2{font-size:1.8rem}footer button{padding:0 10px}
  .reading footer{display:none}.reading #pathbar{z-index:9;left:0;right:0;bottom:0;width:auto;grid-template-columns:44px 44px 1fr 44px 44px;outline:0;border-width:1px 0 0;padding:0 6px env(safe-area-inset-bottom)}.reading #pathbar:not([hidden])~#panel #entry{padding-bottom:110px}
 }
-/* On a phone the crest and the search box fill one line, and the buttons below share the same left and right edges. */
-@media(pointer:coarse) and (max-width:760px),(max-width:560px){
+/* On a phone, and in a window as narrow as one, the crest and the search box fill one line, and the buttons below share the same left and right edges. */
+@media(pointer:coarse) and (max-width:760px),(max-width:640px){
  .brand .crest{width:46px}#search{left:calc(var(--edge) + 58px);width:calc(100% - 2*var(--edge) - 58px)}
  footer{width:auto}footer button{flex:1;min-width:0}
 }
-@media(pointer:fine) and (max-width:560px){#pathbar{grid-template-columns:30px 30px auto 30px 30px}#pathbar button{min-width:30px}
-}
+/* On the narrowest phones the type of the buttons shrinks with the screen, so every label stays on one line. */
+@media(max-width:374px){footer button{font-size:4.9vw;padding:0 4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* On paper: the open doctrine alone, black on white, with the crest above it and the copyright line below. */
+@page{margin:18mm 20mm}
+@media print{
+ :root{color-scheme:light;--back:#fff;--raised:#fff;--ivory:#000;--text:#111;--soft:#222;--mute:#444;--ink:0,0,0;--side:0px}
+ html,body{height:auto;overflow:visible;font-size:11.5pt;line-height:1.5}
+ #app,header,.brand,#panel,#entry,#rights,.reading #rights{position:static;display:block;width:auto;padding:0;border:0;overflow:visible;background:none}
+ #search,#map,#cats,#cats.open,#pathbar,.panelbar,footer,#paths,.more{display:none!important}
+ .brand .crest{width:54px;height:52px;margin:0 auto}
+ h1.sr{position:static;width:auto;height:auto;clip-path:none;margin:6pt 0 16pt;text-align:center;font-weight:400;font-style:italic;font-size:11.5pt;color:var(--mute)}
+ #entry .cat{font-size:11.5pt}i.dot{border:.5pt solid #555;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #entry h2{font-size:23pt;margin:4pt 0 10pt}#entry hr{height:0;border-top:1px solid #000;margin:0 auto 14pt}
+ #entry p{font-size:11.5pt;line-height:1.5;margin:0 0 8pt;orphans:3;widows:3}#entry h3{font-size:14pt;margin:16pt 0 5pt;break-after:avoid}
+ .refs{font-size:11.5pt;line-height:1.5}.tags~.refs{margin-top:0}#quote small{break-after:avoid}
+ .tags{display:block}.tag{display:inline;min-width:0;min-height:0;padding:0;border:0;font-size:11.5pt;color:var(--soft)}button.tag[aria-expanded=true]{background:none}.tag:not(:last-child)::after{content:" ·";white-space:pre}.tag:not(:last-child){margin-right:3pt}
+ #quote{padding:0 0 0 12pt}#quote p{font-size:10.5pt}
+ .links,.links[hidden]{display:block!important;columns:2;column-gap:24pt}.links button{display:flex;gap:7pt;min-height:0;padding:2.5pt 0;border:0;font-size:11pt;line-height:1.3;break-inside:avoid}
+ .links .dot{width:5pt;height:5pt}
+ .reading #rights,#rights{margin-top:18pt;padding-top:7pt;border-top:1px solid #999;text-align:center;font-size:9.5pt;line-height:1.4}
+ body:not(.reading) main::before{content:"Open a doctrine, and then print it.";display:block;text-align:center;margin:0 0 18pt}
+ .browse{position:static}body:has(.browse) main::before{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -4086,8 +4108,10 @@ function linkList(items) {
 function shortList(items) {
   if (items.length <= 10) return [linkList(items)];
   const more = el('button', { type: 'button', className: 'more', textContent: 'Show all ' + items.length });
-  more.onclick = () => { const all = linkList(items.slice(8)); more.replaceWith(all); all.firstChild.focus({ preventScroll: true }); };
-  return [linkList(items.slice(0, 8)), more];
+  const others = linkList(items.slice(8));
+  others.hidden = true; // on paper they always show
+  more.onclick = () => { others.hidden = false; more.remove(); others.firstChild.focus({ preventScroll: true }); };
+  return [linkList(items.slice(0, 8)), more, others];
 }
 // References with no text to open are plain words, so nothing looks like a button that isn't one.
 function references(list) {
@@ -4233,19 +4257,83 @@ function search(text) {
   const top = Math.max(...rows.map(r => r.score));
   return rows.filter(r => r.score > 0 && r.score > top * .12).sort((a, b) => b.score - a.score).slice(0, 12).map(r => r.x.d);
 }
+
+// References. "WCF 11.1", "Romans 9" or "1 Cor. 13:4-7" finds the doctrines that cite it, the closest match first.
+const BIBLE = ('Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalms Proverbs Ecclesiastes Song Isaiah Jeremiah Lamentations Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi '
+  + 'Matthew Mark Luke John Acts Romans 1Corinthians 2Corinthians Galatians Ephesians Philippians Colossians 1Thessalonians 2Thessalonians 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation').toLowerCase().split(' ');
+const SHORT = { gn: 'genesis', ex: 'exodus', lv: 'leviticus', nm: 'numbers', dt: 'deuteronomy', jdg: 'judges', jgs: 'judges', kgs: 'kings', sm: 'samuel', ezk: 'ezekiel', pss: 'psalms', prv: 'proverbs', qoh: 'ecclesiastes', canticles: 'song', dn: 'daniel', obd: 'obadiah', jnh: 'jonah', hb: 'habakkuk', hbk: 'habakkuk', zec: 'zechariah', mt: 'matthew', mk: 'mark', lk: 'luke', jn: 'john', jhn: 'john', rm: 'romans', php: 'philippians', pp: 'philippians', phlm: 'philemon', phm: 'philemon', jas: 'james', jm: 'james', pt: 'peter', rv: 'revelation', revelations: 'revelation', apocalypse: 'revelation' };
+const ONE = ['obadiah', 'philemon', '2john', '3john', 'jude']; // books of one chapter, where "Jude 3" is a verse
+const NTH = { i: 1, ii: 2, iii: 3, first: 1, second: 2, third: 3, '1st': 1, '2nd': 2, '3rd': 3 };
+const HEADS = { i: 1, ii: 2, iii: 3, iv: 3, 'iii/iv': 3, '3/4': 3, 4: 3, v: 5 }; // the Canons of Dort join heads three and four
+const STANDARDS = [
+  ['dort', /^(?:the )?(?:canons? of )?dort(?: canons?)?(?= )/],
+  ['wsc', /^(?:wsc|(?:the )?(?:westminster )?shorter(?: catechism)?)(?= )/],
+  ['wlc', /^(?:wlc|(?:the )?(?:westminster )?larger(?: catechism)?)(?= )/],
+  ['wcf', /^(?:wcf|(?:the )?westminster(?: confession)?(?: of faith)?)(?= )/],
+  ['bc', /^(?:bc|(?:the )?belgic(?: confession)?)(?= )/],
+  ['hc', /^(?:hc|(?:the )?heidelberg(?: catechism)?)(?= )/],
+];
+function bibleBook(nth, name) {
+  const s = SHORT[name] || name, n = nth ? NTH[nth] || nth : '';
+  return s.length < 2 ? undefined : BIBLE.find(b => b === n + s) || BIBLE.find(b => b.startsWith(n + s));
+}
+// Turns a reference into its book and the stretch it covers, as chapter times 1000 plus verse; null if it is none.
+function parse(ref) {
+  let s = ref.toLowerCase().replace(/[–—]/g, '-').replace(/\s*-\s*/g, '-').replace(/[,;]/g, ' ').replace(/([a-z])\.(?=\s|\d|$)/g, '$1 ').replace(/\s+/g, ' ').trim(), book;
+  s = s.replace(/^(wcf|wsc|wlc|bc|hc)(?=q?\d)/, '$1 ');
+  const standard = STANDARDS.find(([, name]) => name.test(s));
+  if (standard) {
+    book = standard[0];
+    s = s.replace(standard[1], '').replace(/^ (?:chapter|ch|article|art|question|q ?& ?a|q|head)?s? ?(?=[\divx])/, '');
+    if (book === 'dort') s = s.replace(/^(?:iii\/iv|3\/4|i{1,3}|iv|v|4)(?![\da-z/])/, h => HEADS[h]);
+    s = s.replace(/^(\d+) (?=\d)/, '$1.');
+  } else {
+    const m = s.match(/^(?:([123]|i{1,3}(?= )|first|second|third|1st|2nd|3rd) ?)?([a-z]+)(?: of (?:songs?|solomon))? ?(\d.*)$/);
+    book = m && bibleBook(m[1], m[2]);
+    if (!book) return null;
+    s = m[3].replace(/^(\d+) (?=\d)/, '$1:');
+    if (ONE.includes(book) && /^\d+(-\d+)?$/.test(s) && s !== '1') s = '1:' + s;
+  }
+  const m = s.match(/^(\d+)(?:[.:] ?(\d+))?[a-c]?(?:-(?:(\d+)[.:])?(\d+)[a-c]?)?[.:-]?$/);
+  if (!m) return null;
+  const [, a, v, c, end] = m.map(n => n && +n), whole = n => n * 1000 + 999;
+  return { book, from: a * 1000 + (v || 0), to: c ? c * 1000 + end : end ? (v ? a * 1000 + end : whole(end)) : v ? a * 1000 + v : whole(a) };
+}
+const cited = DATA.doctrines.map(d => ({ d, refs: [d.scripture, d.confessions].flatMap(l => l.map(parse).filter(Boolean)) }));
+function bareBook(text) {
+  const m = text.toLowerCase().trim().match(/^(?:([123]|i{1,3}|first|second|third) )?([a-z]+)$/), name = m && (m[1] ? NTH[m[1]] || m[1] : '') + m[2];
+  const book = BIBLE.find(b => b === name || b === name + 's');
+  return book ? { book, from: 0, to: 999999 } : null;
+}
+function covering(q) {
+  return cited.flatMap(({ d, refs }) => {
+    // First the same reference, then one inside what was asked, then a longer passage that includes it.
+    const ranks = refs.filter(r => r.book === q.book && r.from <= q.to && r.to >= q.from)
+      .map(r => (r.from === q.from && r.to === q.to ? 0 : r.from >= q.from && r.to <= q.to ? 1 : 2 + r.to - r.from));
+    // Among equals, the doctrine that rests most on that chapter, and that most others connect to, leads.
+    const chapter = n => Math.floor(n / 1000), part = refs.filter(r => r.book === q.book && chapter(r.from) <= chapter(q.to) && chapter(r.to) >= chapter(q.from)).length;
+    return ranks.length ? [{ d, rank: Math.min(...ranks), part: part * d.near.size }] : [];
+  }).sort((a, b) => a.rank - b.rank || b.part - a.part).map(x => x.d);
+}
 let picked = -1;
 function drawResults() {
   const text = $('q').value.trim(), box = $('results');
   picked = -1;
   $('q').removeAttribute('aria-activedescendant');
   if (text.length < 2) return closeResults();
-  const found = search(text);
+  const exact = parse(text), book = exact ? null : bareBook(text), base = exact ? covering(exact) : search(text);
+  // The name of a book alone is searched like any word, and then the doctrines that cite the book most follow.
+  // The same for a creed, where the doctrines that cite it come first.
+  const creed = text.toLowerCase().match(/^(?:the )?(?:definition of |creed of )?(chalcedon|athanasian)/);
+  const first = creed ? DATA.doctrines.filter(d => d.confessions.some(ref => ref.toLowerCase().startsWith(creed[1]))) : [];
+  const found = [...first, ...base.filter(d => !first.includes(d))];
+  if (book) found.push(...covering(book).filter(d => !found.includes(d)).slice(0, Math.max(0, 12 - found.length)));
   box.replaceChildren(...(found.length ? found.map((d, i) => {
     const b = el('button', { type: 'button', id: 'r' + i, tabIndex: -1, onclick: () => choose(d.id) },
       el('span', { innerHTML: d.name }), el('small', { textContent: DATA.categories[d.category].label }));
     b.setAttribute('role', 'option');
     return b;
-  }) : [el('p', { textContent: 'No doctrine found. Try a shorter word.' })]));
+  }) : [el('p', { textContent: exact ? 'No doctrine here cites this reference.' : 'No doctrine found. Try a shorter word.' })]));
   box.hidden = false;
   $('q').setAttribute('aria-expanded', 'true');
   $('live').textContent = found.length + ' results';
@@ -4464,12 +4552,13 @@ function createMap() {
   let controls = [];
   function findHome() {
     align();
+    const boxes = list => list.map(e => e.getBoundingClientRect()).filter(b => b.width);
+    controls = boxes([$('q'), ...document.querySelectorAll('footer button')]);
     if (touch) { home = { r: W < H ? 118 : 86, y: 0 }; return; }
     const list = listWidth(), away = pull(LONG), wide = H / 2 / tan(LONG);
     // Spheres stay clear of the edges, the crest and the category list. The search box and the buttons stand on the
     // center line, right above and below the map: to keep the map large, now and then a sphere may pass behind them.
-    const boxes = list => list.map(e => e.getBoundingClientRect()).filter(b => b.width), taken = boxes([$('cats'), document.querySelector('.brand')]);
-    controls = boxes([$('q'), ...document.querySelectorAll('footer button')]);
+    const taken = boxes([$('cats'), document.querySelector('.brand')]);
     const same = JSON.stringify([W, H, ...[...taken, ...controls].flatMap(b => [b.left, b.top, b.right, b.bottom])]);
     if (same === findHome.same) return;
     findHome.same = same;
@@ -4681,7 +4770,7 @@ function createMap() {
     const bottom = $('panel').hidden || !small() ? H : area.bottom - 16;
     const first = !placeNames.last, dt = Math.min(now - (placeNames.last || 0), 50), most = calm || first ? 1 : dt / 300, glide = calm || first ? 1 : 1 - Math.exp(-dt / 90);
     // A name that passes behind the search box or a button fades until it is clear.
-    const front = stage || touch ? [] : controls.map(b => ({ x: (b.left + b.right) / 2, y: b.top, w: b.width, h: b.height, o: 1 })), resting = [], shown = new Set();
+    const front = stage ? [] : controls.map(b => ({ x: (b.left + b.right) / 2, y: b.top, w: b.width, h: b.height, o: 1 })), resting = [], shown = new Set();
     placeNames.last = now;
     fading = false;
     want.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -4704,7 +4793,7 @@ function createMap() {
       // Near the edge of the screen a name fades instead of jumping in or out.
       const edge = Math.max(0, Math.min(1, (m.x + 40) / 40, (right + over - m.x) / (over || 20), (m.y - (stage ? 0 : 40)) / 20, (bottom + (stage ? 30 : 0) - m.y) / 20));
       // On a resting phone or tablet only names that are clear of each other show.
-      const clear = inside && (rank < 2 || !resting.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < h));
+      const clear = inside && (rank < 2 || !(touch && !stage && crossed) && !resting.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - y) < h));
       if (clear) resting.push([x, y, w]);
       const goalO = stage ? (there || spans.has(m.d.id) && spans.get(m.d.id).o > .05 ? !traced || traced.has(m.d) ? 1 : .45 : 0) : touch && still ? +clear : (rank < 2 ? 1 : (1 - .6 * crossed) * Math.max(0, 1 - Math.max(0, buried - .1) / .3) * (m.goal || 1)) * edge;
       if (goalO) front.push({ x, y, w, h, o: goalO });
@@ -4965,6 +5054,7 @@ function createMap() {
 
   function resize() {
     const rested = atHome();
+    if (!box.clientWidth) return; // hidden, as on a printed page
     W = box.clientWidth || 1; H = box.clientHeight || 1;
     findHome();
     if (rested) { goal.r = view.r = home.r; goal.t.set(0, home.y, 0); view.t.copy(goal.t); }
