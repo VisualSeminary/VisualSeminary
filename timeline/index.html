@@ -2170,7 +2170,6 @@ details.rtl-exile-inner > summary { min-height: 44px; }
   align-items: center;
   justify-content: center;
   padding: 0;
-  outline: none;
   box-shadow: 0 2px 16px rgba(0,0,0,0.4);
   transition: border-color 0.2s, box-shadow 0.2s;
   color: var(--text-muted);
@@ -2927,7 +2926,7 @@ body.light-mode .vs-search-overlay,body.light-mode .vs-mobile-nav-overlay{backgr
 .vs-search-input{font-size:1.19rem}
 .vs-search-result{border-radius:0}.vs-search-result-text{font-size:1.1rem;line-height:1.4;letter-spacing:0;color:var(--text-primary)}
 .vs-search-result-epoch{font-size:16px;line-height:1.4;font-style:italic;letter-spacing:0;text-transform:none;color:var(--text-muted)}
-.vs-search-count{padding:10px 20px 2px;line-height:1.4;font-style:italic}.vs-search-count:empty{display:none}
+.vs-search-count{padding:10px 20px 2px;line-height:1.4;font-style:italic}.vs-search-count:empty{padding:0}
 .vs-search-count,.vs-search-empty,.vs-search-hint{font-size:16px;letter-spacing:0;color:var(--text-muted)}
 .vs-search-result:hover,.vs-search-result.focused,body.light-mode .vs-search-result:hover,body.light-mode .vs-search-result.focused,.vs-mobile-nav-item:active,.vs-mobile-nav-item.vs-current,body.light-mode .vs-mobile-nav-item:active,body.light-mode .vs-mobile-nav-item.vs-current{background:rgba(var(--ink),.08)}
 .vs-mobile-nav-sheet,body.light-mode .vs-mobile-nav-sheet{border-radius:0;background:var(--ground);border-top-color:rgba(var(--ink),.5)}
@@ -2957,6 +2956,13 @@ body.light-mode .rtl-panel>p:first-of-type::first-letter{opacity:1}
 .rtl-exile-date{font-size:1em;font-style:italic;letter-spacing:0}
 .rtl-exile-col h4{font-size:1.1em;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.35}
 .rtl-exile-col li{font-size:1em;line-height:1.55;color:var(--text-secondary)}
+
+/* Keyboard outline after a jump or a search */
+.vs-key-focus:focus{outline:3px solid var(--focus-ring);outline-offset:3px}
+.vs-quiet-focus:focus-visible,body.light-mode .vs-quiet-focus:focus-visible{outline:none;box-shadow:none}
+/* rail dots: enough contrast on the dark ground */
+body:not(.light-mode) .vs-nav-dot[data-color="blue"]::before{background:var(--blue)}
+body:not(.light-mode) .vs-nav-dot[data-color="green"]::before{background:var(--green)}
 
 /* Footer, after the main content and centred on it */
 .rtl-timeline-root{padding-bottom:0}
@@ -3091,8 +3097,8 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
 </div>
 
 <div class="vs-mobile-nav-overlay" id="vsMobileNavOverlay">
-  <div class="vs-mobile-nav-sheet" id="vsMobileNavSheet">
-    <div class="vs-mobile-nav-sheet-title">Jump to Epoch</div>
+  <div class="vs-mobile-nav-sheet" id="vsMobileNavSheet" role="dialog" aria-modal="true" aria-labelledby="vsMobileNavTitle">
+    <div class="vs-mobile-nav-sheet-title" id="vsMobileNavTitle">Jump to Epoch</div>
     <!-- Items generated dynamically from epochMap by JS -->
   </div>
 </div>
@@ -3150,10 +3156,10 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
 
 <!-- SEARCH OVERLAY -->
 <div class="vs-search-overlay" id="vsSearchOverlay">
-  <div class="vs-search-box">
+  <div class="vs-search-box" role="dialog" aria-modal="true" aria-label="Search the timeline">
     <div class="vs-search-input-wrap">
       <svg class="vs-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input class="vs-search-input" id="vsSearchInput" type="text" placeholder="Search events, covenants, themes..." autocomplete="off" spellcheck="false">
+      <input class="vs-search-input" id="vsSearchInput" type="text" placeholder="Search events, covenants, themes..." autocomplete="off" spellcheck="false" role="combobox" aria-label="Search the timeline" aria-autocomplete="list" aria-expanded="false" aria-controls="vsSearchResults">
       <span class="vs-search-kbd">ESC</span>
     </div>
     <div class="vs-search-count" id="vsSearchCount" role="status"></div>
@@ -5096,8 +5102,10 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
       items.forEach(function(item) {
         if (item.getAttribute('data-target') === activeId) {
           item.classList.add('vs-current');
+          item.setAttribute('aria-current', 'true');
         } else {
           item.classList.remove('vs-current');
+          item.removeAttribute('aria-current');
         }
       });
     }
@@ -5177,6 +5185,15 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
     }
     return -1;
   }
+  // Put the keyboard where the page has moved to. The outline shows for keyboard use only.
+  var usingKeys = false;
+  function moveFocus(el) {
+    if (!el) return;
+    if (el.tagName !== 'SUMMARY') el.setAttribute('tabindex', '-1');
+    el.classList.add(usingKeys ? 'vs-key-focus' : 'vs-quiet-focus');
+    el.addEventListener('blur', function() { el.classList.remove('vs-key-focus', 'vs-quiet-focus'); }, { once: true });
+    el.focus({ preventScroll: true });
+  }
   function jumpToEpoch(id) {
     for (var i = 0; i < epochEls.length; i++) {
       if (epochEls[i].el.id !== id) continue;
@@ -5185,12 +5202,20 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
       for (var n = epochEls[i].el; n; n = n.offsetParent) y += n.offsetTop;
       window.scrollTo({ top: y - (mobileMql.matches ? 92 : 80), behavior: 'smooth' });
       updateEpochAndNav();
+      moveFocus(epochEls[i].el.querySelector('.rtl-epoch-title, .rtl-exile-summary'));
       return;
     }
   }
   ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(function(type) {
     window.addEventListener(type, function(e) {
       if (!e.altKey) chosenEpoch = -1;
+      if (type === 'keydown') {
+        usingKeys = true;
+        var quiet = document.querySelector('.vs-quiet-focus');
+        if (quiet) quiet.classList.remove('vs-quiet-focus');
+      } else if (type === 'pointerdown') {
+        usingKeys = false;
+      }
     }, { capture: true, passive: true });
   });
 
@@ -5207,8 +5232,13 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
     if (foundId !== currentActiveId) {
       currentActiveId = foundId;
       navDots.forEach(function(dot) {
-        if (dot.dataset.target === foundId) dot.classList.add('active');
-        else dot.classList.remove('active');
+        if (dot.dataset.target === foundId) {
+          dot.classList.add('active');
+          dot.setAttribute('aria-current', 'true');
+        } else {
+          dot.classList.remove('active');
+          dot.removeAttribute('aria-current');
+        }
       });
     }
   }
@@ -5267,6 +5297,13 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
   var searchBtn = document.getElementById('vsSearchBtn');
   var focusedIdx = -1;
 
+  // The page's own words, without the added category names
+  function plainText(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll('.rtl-cat').forEach(function(c) { c.remove(); });
+    return copy.textContent;
+  }
+
   // Deferred: build search index only on first open
   var searchIndex = null;
   function ensureSearchIndex() {
@@ -5299,11 +5336,11 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
       var bodyText = '';
       if (panel) {
         var directPs = panel.querySelectorAll(':scope > p');
-        directPs.forEach(function(p) { bodyText += p.textContent + ' '; });
+        directPs.forEach(function(p) { bodyText += plainText(p) + ' '; });
         var subSummaries = panel.querySelectorAll('.rtl-sub-section > summary');
-        subSummaries.forEach(function(s) { bodyText += s.textContent + ' '; });
+        subSummaries.forEach(function(s) { bodyText += plainText(s) + ' '; });
         var subBodies = panel.querySelectorAll('.rtl-sub-body');
-        subBodies.forEach(function(sb) { bodyText += sb.textContent + ' '; });
+        subBodies.forEach(function(sb) { bodyText += plainText(sb) + ' '; });
       }
 
       searchIndex.push({
@@ -5347,18 +5384,18 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
         var exileText = '';
         // Intro paragraph
         var exilePs = exileInner.querySelectorAll(':scope > p');
-        exilePs.forEach(function(p) { exileText += p.textContent + ' '; });
+        exilePs.forEach(function(p) { exileText += plainText(p) + ' '; });
         // Grid lists (What Was Lost / Seeds of Hope)
         var exileLis = exileInner.querySelectorAll('.rtl-exile-col li');
-        exileLis.forEach(function(li) { exileText += li.textContent + ' '; });
+        exileLis.forEach(function(li) { exileText += plainText(li) + ' '; });
         // Grid headings
         var exileH4s = exileInner.querySelectorAll('.rtl-exile-col h4');
-        exileH4s.forEach(function(h) { exileText += h.textContent + ' '; });
+        exileH4s.forEach(function(h) { exileText += plainText(h) + ' '; });
         // Sub-section titles and bodies
         var exileSubSummaries = exileInner.querySelectorAll('.rtl-sub-section > summary');
-        exileSubSummaries.forEach(function(s) { exileText += s.textContent + ' '; });
+        exileSubSummaries.forEach(function(s) { exileText += plainText(s) + ' '; });
         var exileSubBodies = exileInner.querySelectorAll('.rtl-sub-body');
-        exileSubBodies.forEach(function(sb) { exileText += sb.textContent + ' '; });
+        exileSubBodies.forEach(function(sb) { exileText += plainText(sb) + ' '; });
 
         searchIndex.push({
           title: 'The Exile',
@@ -5437,10 +5474,25 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
     return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
 
+  // Tell assistive technology whether a list of results is showing
+  function setListState(count) {
+    searchCount.classList.remove('vs-sr-only');
+    searchInput.setAttribute('aria-expanded', count ? 'true' : 'false');
+    searchInput.removeAttribute('aria-activedescendant');
+    if (count) {
+      searchResults.setAttribute('role', 'listbox');
+      searchResults.setAttribute('aria-label', 'Search results');
+    } else {
+      searchResults.removeAttribute('role');
+      searchResults.removeAttribute('aria-label');
+    }
+  }
+
   function renderSearchResults(query) {
     var q = query.toLowerCase().trim();
-    searchCount.textContent = '';
+    setListState(0);
     if (!q) {
+      searchCount.textContent = '';
       searchResults.innerHTML = '<div class="vs-search-empty">Type to search across all events, covenants, and themes</div>';
       return;
     }
@@ -5461,15 +5513,18 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
     }, []);
 
     if (!matches.length) {
-      searchResults.innerHTML = '<div class="vs-search-empty">No events found for "' + escapeHTML(query) + '"</div>';
+      searchCount.classList.add('vs-sr-only');   // spoken here, shown in the results area
+      searchCount.textContent = 'No events found for "' + query + '"';
+      searchResults.innerHTML = '<div class="vs-search-empty" aria-hidden="true">No events found for "' + escapeHTML(query) + '"</div>';
       return;
     }
 
+    setListState(matches.length);
     searchCount.textContent = matches.length + (matches.length === 1 ? ' result' : ' results');
     searchResults.scrollTop = 0;
     searchResults.innerHTML = matches.map(function(m, i) {
       var safeColor = /^var\(--[a-z-]+\)$/.test(m.dotColor) ? m.dotColor : 'var(--gold)';
-      return '<div class="vs-search-result" data-idx="' + i + '">' +
+      return '<div class="vs-search-result" role="option" aria-selected="false" id="vsSearchOption' + i + '" data-idx="' + i + '">' +
         '<span class="vs-search-result-dot" style="background:' + safeColor + ';"></span>' +
         '<span class="vs-search-result-text">' + escapeHTML(m.title) + (m.date ? ' <span style="color:var(--text-faint);font-size:0.85em;">(' + escapeHTML(m.date) + ')</span>' : '') + '</span>' +
         '<span class="vs-search-result-epoch">' + escapeHTML(m.epochTitle) + '</span>' +
@@ -5495,7 +5550,7 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
       var terms = query.toLowerCase().trim().split(/\s+/);
       var subSections = match.element.querySelectorAll('.rtl-sub-section');
       subSections.forEach(function(sub) {
-        var subText = sub.textContent.toLowerCase();
+        var subText = plainText(sub).toLowerCase();
         var hasMatch = terms.every(function(t) { return subText.indexOf(t) !== -1; });
         if (hasMatch) {
           sub.setAttribute('open', '');
@@ -5505,6 +5560,7 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
 
     var y = match.element.getBoundingClientRect().top + window.scrollY - 100;
     window.scrollTo({ top: y, behavior: 'smooth' });
+    moveFocus(match.element.querySelector('.rtl-epoch-title, summary'));
     // Brief highlight
     match.element.style.outline = '1px solid var(--gold-dim)';
     match.element.style.outlineOffset = '4px';
@@ -5522,7 +5578,9 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
     if (focusedIdx >= items.length) focusedIdx = 0;
     items.forEach(function(el, i) {
       el.classList.toggle('focused', i === focusedIdx);
+      el.setAttribute('aria-selected', i === focusedIdx ? 'true' : 'false');
     });
+    searchInput.setAttribute('aria-activedescendant', items[focusedIdx].id);
     items[focusedIdx].scrollIntoView({ block: 'nearest' });
   }
 
@@ -5543,12 +5601,6 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
       } else {
         openSearch();
       }
-    }
-    // "/" opens search too, as in the cosmos
-    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !searchOverlay.classList.contains('active') &&
-        !document.querySelector('.vs-mobile-nav-overlay.active') && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
-      e.preventDefault();
-      openSearch();
     }
     if (!searchOverlay.classList.contains('active')) return;
     if (e.key === 'Escape') { closeSearch(); }
@@ -5979,6 +6031,32 @@ body.light-mode{--text-primary:#000;--text-secondary:#1a1a1a;--text-muted:#333;-
       if (allClosed &&  isExpanded) setButtonState(false);
     }, 100);
   }, true);
+})();
+</script>
+
+<!-- Category names for screen readers: the colour key in words -->
+<script>
+(function() {
+  'use strict';
+  var names = {};
+  document.querySelectorAll('.vs-legend-dot').forEach(function(dot) {
+    names[dot.getAttribute('style').match(/--([a-z]+)/)[1]] = dot.parentNode.textContent.trim();
+  });
+  function label(name) {
+    var el = document.createElement('span');
+    el.className = 'rtl-cat vs-sr-only';
+    el.textContent = ' (' + name + ')';
+    return el;
+  }
+  Object.keys(names).forEach(function(colour) {
+    var name = names[colour];
+    document.querySelectorAll('.rtl-epoch-badge.rtl-bg-' + colour).forEach(function(el) { el.after(label(name)); });
+    document.querySelectorAll('summary.rtl-ss-' + colour).forEach(function(el) { el.append(label(name)); });
+    document.querySelectorAll('.rtl-hl-' + colour).forEach(function(el) { el.append(label(name)); });
+  });
+  document.querySelectorAll('.rtl-exile-title').forEach(function(el) { el.after(label(names.red)); });
+  document.querySelectorAll('.rtl-exile-heading-judgment').forEach(function(el) { el.append(label(names.red)); });
+  document.querySelectorAll('.rtl-exile-heading-hope').forEach(function(el) { el.append(label(names.green)); });
 })();
 </script>
 
