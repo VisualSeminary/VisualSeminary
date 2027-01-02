@@ -127,6 +127,25 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
  .brand .crest{width:46px}#search{left:calc(var(--edge) + 58px);width:calc(100% - 2*var(--edge) - 58px)}
  footer{width:auto}footer button{flex:1;min-width:max-content;padding:0}
 }
+/* Search results lie over the text, not behind it. */
+@media screen and (max-width:760px) and (min-height:401px){.reading header{z-index:9}}
+/* There the text has a handle. Pulled down, it leaves its title at the bottom (--peek), above the study path, and the model takes
+   the screen. The handle reaches over that whole strip; while the text is up, the text lies over its lower part. */
+#grip{display:none}
+@media screen and (pointer:coarse) and (max-width:760px) and (min-height:401px),screen and (max-width:640px) and (min-height:401px){
+ #panel{--peek:calc(70px + env(safe-area-inset-bottom));transition:transform .5s cubic-bezier(.32,.72,0,1)}
+ #pathbar:not([hidden])~#panel{--peek:calc(125px + env(safe-area-inset-bottom))}
+ .panelbar{touch-action:none;user-select:none;-webkit-user-select:none;transition:border-color .3s}
+ .panelbar button{position:relative;z-index:1;transition:transform .5s cubic-bezier(.32,.72,0,1)}
+ .panelbar #grip{display:block;position:absolute;z-index:0;top:0;left:0;right:0;height:var(--peek)}#grip:focus-visible{outline-offset:-4px}
+ #grip::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:3px;margin-left:-20px;background:rgba(var(--ink),.5)}
+ #griptitle{position:absolute;top:15px;left:84px;right:84px;height:50px;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;font-size:19px;line-height:1.15;color:var(--ivory);opacity:0;transition:opacity .25s}
+ #griptitle.long{font-size:15px;line-height:1.1}
+ #entry{position:relative;z-index:1;transition:opacity .25s}
+ #panel.low{transform:translateY(calc(100% - var(--peek)))}
+ .low .panelbar{border-color:transparent}.low #back,.low #close{transform:translateY(16px)}
+ .low #griptitle{opacity:1}.low #entry{opacity:0;pointer-events:none}
+}
 /* In a very low window, as when a small screen is enlarged to 400%, the doctrine takes the whole window and menus may reach the top. */
 @media(max-height:400px){#paths,#cats.open{max-height:calc(100% - 2*var(--edge) - var(--tall) - 12px)}}
 @media(max-height:400px) and (max-width:760px){#panel{top:0;border-top:0}}
@@ -194,7 +213,7 @@ body:not(.reading) .column #pathbar{left:var(--start);right:auto;margin:0}
    <button type="button" id="endpath" aria-label="Leave study path"><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>
   </div>
   <aside id="panel" aria-label="Doctrine" hidden>
-   <div class="panelbar"><button type="button" id="back"><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.8 2.5L4.3 7l4.5 4.5"/></svg> Back</button><button type="button" id="close" aria-label="Close"><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>
+   <div class="panelbar"><button type="button" id="back"><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.8 2.5L4.3 7l4.5 4.5"/></svg> Back</button><button type="button" id="grip" aria-controls="entry"><span id="griptitle"></span></button><button type="button" id="close" aria-label="Close"><svg class="icon" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button></div>
    <article id="entry"></article>
   </aside>
   <small id="rights">© 2027 Visual Seminary. All rights reserved.</small>
@@ -4066,6 +4085,79 @@ const fromAddress = () => { try { return decodeURIComponent(location.hash.slice(
 // ── State ──
 let current = null, category = null, path = null, step = 0, trail = 0, visit = 0, visits = 0, cameFrom = null;
 
+// ── The text on a phone ──
+// There the text lies over the lower part of the map. Pulled down by its handle, or from the top of the text, it leaves
+// only its title at the bottom, and the model takes the screen. It stays down from sphere to sphere, until it is pulled up or closed.
+const phone = matchMedia('(pointer:coarse) and (max-width:760px) and (min-height:401px),(max-width:640px) and (min-height:401px)');
+let low = false;
+function lower(on, redraw = true) {
+  on = on && phone.matches;
+  const panel = $('panel'), turned = on !== low;
+  low = on;
+  panel.style.transform = panel.style.transition = '';
+  panel.classList.toggle('low', on);
+  $('entry').inert = on;
+  nameGrip();
+  if (map && redraw) map.slide(turned);
+}
+function nameGrip() {
+  const title = $('griptitle').textContent;
+  $('grip').setAttribute('aria-label', low ? title + ', show the text' : 'Show the model larger');
+  $('grip').setAttribute('aria-expanded', String(!low));
+}
+phone.addEventListener('change', () => { if (low) lower(false); });
+{
+  const panel = $('panel'), bar = panel.querySelector('.panelbar'), entry = $('entry');
+  let hold = null, pulled = false; // hold: a finger on the text or its bar
+  const grab = (x, y, time) => { pulled = false; hold = { x, y, at: 0, most: 0, on: false, last: y, time, speed: 0 }; };
+  const pull = (y, now) => {
+    if (!hold.on) {
+      hold.on = pulled = true;
+      hold.y = hold.last = y; // it starts right under the finger, without a jump
+      hold.most = panel.offsetHeight - $('grip').offsetHeight;
+      hold.at = new DOMMatrix(getComputedStyle(panel).transform).m42;
+      panel.style.transition = 'none';
+    }
+    if (now > hold.time) hold.speed = hold.speed * .4 + (y - hold.last) / (now - hold.time) * .6;
+    hold.last = y; hold.time = now;
+    hold.now = Math.max(0, Math.min(hold.most, hold.at + y - hold.y));
+    panel.style.transform = `translateY(${hold.now}px)`;
+    if (map) map.follow(panel.offsetTop + hold.now);
+  };
+  const letGo = e => {
+    const h = hold;
+    hold = null;
+    if (!h || !h.on) return;
+    const speed = e.timeStamp - h.time > 90 ? 0 : h.speed; // a finger that came to rest does not flick
+    lower(Math.abs(speed) > .3 ? speed > 0 : h.now > h.most / 2);
+  };
+  bar.addEventListener('pointerdown', e => { if (phone.matches && e.isPrimary && !e.button) grab(e.clientX, e.clientY, e.timeStamp); });
+  bar.addEventListener('pointermove', e => {
+    if (!hold || !e.isPrimary || !hold.on && Math.abs(e.clientY - hold.y) < 6) return;
+    if (!hold.on) bar.setPointerCapture(e.pointerId);
+    pull(e.clientY, e.timeStamp);
+  });
+  for (const type of ['pointerup', 'pointercancel']) bar.addEventListener(type, letGo);
+  bar.addEventListener('pointerleave', () => { if (hold && !hold.on) hold = null; });
+  // A pull is not a tap on the button it began on.
+  bar.addEventListener('click', e => { if (pulled && e.detail) e.stopPropagation(); pulled = false; }, true);
+  // Text that stands at its beginning comes along when it is pulled down. Anywhere else a finger scrolls, as always.
+  entry.addEventListener('touchstart', e => {
+    if (hold && hold.on) return letGo(e);
+    hold = null;
+    if (phone.matches && map && e.touches.length === 1 && entry.scrollTop <= 0 && getSelection().isCollapsed) grab(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
+  }, { passive: true });
+  entry.addEventListener('touchmove', e => {
+    if (!hold) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    if (!hold.on && (y <= hold.y || y - hold.y < Math.abs(x - hold.x))) { if (x !== hold.x || y !== hold.y) hold = null; return; }
+    if (e.cancelable) e.preventDefault(); else if (!hold.on) { hold = null; return; }
+    pull(y, e.timeStamp);
+  }, { passive: false });
+  for (const type of ['touchend', 'touchcancel']) entry.addEventListener(type, letGo);
+  $('grip').onclick = () => lower(!low);
+}
+
 // ── Doctrine panel ──
 function show(id, moveFocus = true) {
   const d = byId.get(id);
@@ -4096,7 +4188,11 @@ function openPanel(title, h, moveFocus) {
   $('entry').style.setProperty('--bar', ($('entry').offsetWidth - $('entry').clientWidth) / 2 + 'px');
   $('entry').scrollTop = 0;
   document.title = title + ' | Systematic Theology Cosmos';
-  if (moveFocus) h.focus({ preventScroll: true });
+  $('griptitle').textContent = title;
+  $('griptitle').classList.remove('long');
+  $('griptitle').classList.toggle('long', $('griptitle').scrollHeight > 52); // more than two lines
+  nameGrip();
+  if (moveFocus) (low ? $('grip') : h).focus({ preventScroll: true });
 }
 // A category opens in the same panel, as a list of its doctrines. Its address is #category- and its key.
 const listed = id => id && id.startsWith('category-') && DATA.categories[id.slice(9)] ? id.slice(9) : null;
@@ -4137,6 +4233,7 @@ function hide() {
   const inside = current && ($('panel').contains(document.activeElement) || document.activeElement === document.body);
   current = null;
   $('panel').hidden = true;
+  lower(false, false);
   document.body.classList.remove('reading');
   document.title = 'Systematic Theology Cosmos | Visual Seminary';
   if (map) map.focus();
@@ -4355,7 +4452,7 @@ function drawResults() {
   $('live').textContent = found.length ? found.length + (found.length === 1 ? ' result' : ' results') : box.textContent;
 }
 function closeResults() { $('results').hidden = true; $('q').setAttribute('aria-expanded', 'false'); }
-function choose(id) { closeResults(); $('q').value = ''; openDoctrine(id); }
+function choose(id) { closeResults(); $('q').value = ''; if (low) lower(false); openDoctrine(id); }
 let wait;
 $('q').oninput = () => { clearTimeout(wait); wait = setTimeout(drawResults, 120); };
 $('q').onfocus = drawResults;
@@ -4427,7 +4524,7 @@ function drawPath() {
 }
 $('prev').onclick = () => goStep(step - 1);
 $('next').onclick = () => goStep(step + 1);
-$('endpath').onclick = () => { path = null; drawPath(); };
+$('endpath').onclick = () => { path = null; drawPath(); if (low && map) map.slide(true); }; // the model takes the freed room
 
 // ── Buttons and keys ──
 function popup(id, on) {
@@ -4541,7 +4638,8 @@ function createMap() {
   let hover = null, W = 1, H = 1, drawing = 0;
   const view = { a: 1.1, p: .85, r: 80, t: new T.Vector3() }, goal = { a: 1.1, p: .85, r: 80, t: new T.Vector3() };
   // The resting view: the closest one that holds the whole cosmos at every moment of its turn.
-  let home = { r: touch ? 0 : 80, y: 0 }; // phones and tablets open a little closer than this view
+  let home = { r: touch ? 0 : 80, y: 0 }; // tablets open a little closer than this view
+  const upright = () => touch && small() && W < H; // a phone held upright opens on nearly the whole cosmos, as wide as the screen
   const TILT = .85, TURN = Array.from({ length: 72 }, (_, i) => i * Math.PI / 36);
   // Every sphere at every third moment of the turn: to the side, its height, and its depth on the ground.
   const moments = TURN.filter((_, i) => i % 3 === 0).flatMap(a => nodes.map(m => [m.rest.x * Math.cos(a) - m.rest.z * Math.sin(a), m.rest.y, m.rest.x * Math.sin(a) + m.rest.z * Math.cos(a), m.r]));
@@ -4569,7 +4667,7 @@ function createMap() {
     align();
     const boxes = list => list.map(e => e.getBoundingClientRect()).filter(b => b.width);
     controls = boxes([$('q'), ...document.querySelectorAll('footer button')]);
-    if (touch) { home = { r: W < H ? 118 : 86, y: 0 }; return; }
+    if (touch) { home = { r: upright() ? 72 * H / W : W < H ? 118 : 86, y: 0 }; return; }
     const list = listWidth(), away = pull(LONG), wide = H / 2 / tan(LONG);
     // Spheres stay clear of the edges, the crest and the category list. In a narrow window the search box and the buttons
     // stand right above and below the map: to keep the map large, now and then a sphere may pass behind them. In a wider
@@ -4682,7 +4780,7 @@ function createMap() {
   }
   const sizeOf = kind => (small() ? [19, 16, 14.5] : [21, 17, 15.5])[kind];
   // Above the info box on a small screen. In a very low window the box covers the map, which then keeps its usual strip.
-  const strip = () => $('panel').offsetTop || 165;
+  const strip = () => low ? H - $('grip').offsetHeight : $('panel').offsetTop || 165;
   // The part of the screen that is free for the map.
   function room() {
     const p = $('panel'), open = !p.hidden;
@@ -4705,7 +4803,7 @@ function createMap() {
   const nameWidth = lead => (small() ? (lead ? 286 : 130) : lead ? 285 : 190);
   function arrange(spots, ties, taken, area) {
     const places = new Map(), used = [...taken];
-    const limit = spots.length < 17 ? 16 : Math.max(7, Math.min(16, Math.round((area.right - area.left) * (area.bottom - area.top) / 26000)));
+    const limit = spots.length < 17 ? 16 : low ? 24 : Math.max(7, Math.min(16, Math.round((area.right - area.left) * (area.bottom - area.top) / 26000)));
     const balls = spots.map(({ x, y, q }) => ({ l: x - q - 1, r: x + q + 1, t: y - q - 1, b: y + q + 1 }));
     const hits = (list, a) => list.some(b => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t);
     const order = spots.map((_, i) => i).sort((i, j) => +ties.some(t => t.hub === j) - +ties.some(t => t.hub === i));
@@ -4870,11 +4968,16 @@ function createMap() {
   // The search box, the buttons and the menus stand on the same center line as the map.
   // On a computer they stand at the left edge instead.
   const align = () => { $('app').classList.toggle('column', !touch && W > 640); $('app').style.setProperty('--axis', middle()[0] + 'px'); };
+  // mid is the height the view is centered on. It glides only while the text on a phone is pulled down or up.
+  let mid = 0, midTo = 0, sliding = false;
   function frameShift() {
     const [x, y] = middle();
     align();
-    cam.setViewOffset(W, H, W / 2 - x, H / 2 - y, W, H);
+    midTo = y;
+    if (!sliding) mid = y;
+    cam.setViewOffset(W, H, W / 2 - x, H / 2 - mid, W, H);
   }
+  function slideTo(y) { mid = y; cam.setViewOffset(W, H, cam.view.offsetX, H / 2 - y, W, H); }
 
   // ── The stage ──
   // A chosen doctrine or category is composed like a picture: always from the same best angle, with its spheres
@@ -4893,7 +4996,7 @@ function createMap() {
   // On the stage no sphere is too small to read or tap, or so large that it takes over.
   // k is how many pixels one step in the map takes up where the sphere stands.
   const fullSize = (m, k) => {
-    const [least, most] = m.d.id === current ? [15, 24] : m.d.parent ? [7, 10] : [10, 20], px = k * (small() ? 1.6 : 1); // less in the narrow strip on a phone
+    const [least, most] = m.d.id === current ? [15, 24] : m.d.parent ? [7, 10] : [10, 20], px = k * (small() && !low ? 1.6 : 1); // less in the narrow strip on a phone
     const less = small() && stage.length > 25 ? .75 : 1;
     return Math.min(Math.max(m.r, least / px), most / px) * (m.d.id === current ? 1 : less);
   };
@@ -4957,6 +5060,13 @@ function createMap() {
       for (const s of spots) { s.x = Math.min(Math.max(s.x, box.left + s.q), box.right - s.q); s.y = Math.min(Math.max(s.y, box.top + s.q), box.bottom - s.q); }
     }
   }
+  // With the text pulled down the group opens up to fill the screen, the crowded middle most of all.
+  function fill(spots, box) {
+    for (const [at, from, to] of [['x', box.left, box.right], ['y', box.top, box.bottom]]) {
+      const mid = (from + to) / 2, half = (to - from) / 2, most = Math.max(1, ...spots.map(s => Math.abs(s[at] - mid)));
+      for (const s of spots) if (!s.still) s[at] = mid + Math.sign(s[at] - mid) * half * (Math.abs(s[at] - mid) / most) ** .7;
+    }
+  }
   // How much is in the way in a view: spheres in front of each other, and spheres on lines that are not theirs.
   function tangle(spots, ties) {
     let sum = 0;
@@ -4986,7 +5096,9 @@ function createMap() {
       if (!best || score < best.score) best = { score, a, p, r: far, spots, t: across(u, h, w, a, p) };
     }
     // The chosen doctrine comes to the middle, so its lines can run to every side.
-    if (sel) { const s = best.spots[0]; s.x += (mx - s.x) * .85; s.y += (my - s.y) * .85; s.still = true; }
+    // With the text pulled down, so does the doctrine that most lines of a category meet in.
+    const heart = sel ? 0 : low ? list.findIndex((_, i) => ties.filter(t => t.hub === i).length > ties.length / 2) : -1;
+    if (heart >= 0) { const s = best.spots[heart]; s.x += (mx - s.x) * .85; s.y += (my - s.y) * .85; s.still = true; }
     const box = { left: area.left + (small() ? 40 : 62), right: area.right - (small() ? 40 : 62), top: area.top + 22, bottom: area.bottom - 24 };
     let places, spots;
     // Where lines meet, the doctrine's name gets a place of its own.
@@ -4996,9 +5108,10 @@ function createMap() {
       const b = block(s.m.d.title, sizeOf(lead ? 0 : 1), nameWidth(lead));
       return [{ at, w: b.w + 12, h: b.h + 6 }];
     });
-    for (const [ease, inset] of small() ? [[1, 0], [1, 45], [1.6, 0], [2.4, 20], [2.4, 60], ...(list.length < 20 ? [[.6, 0], [.6, 60], [1.6, 45], [1.6, 80], [3, 0]] : [])] : [[1, 0], [1.4, 0], [1.8, 0]]) {
-      const tried = best.spots.map(s => ({ ...s }));
-      makeRoom(tried, ties, { ...box, left: box.left + inset, right: box.right - inset }, ease, plates, small() ? 130 : 220);
+    for (const [ease, inset] of small() ? [[1, 0], [1, 45], [1.6, 0], [2.4, 20], [2.4, 60], ...(list.length < 20 ? [[.6, 0], [.6, 60], [1.6, 45], [1.6, 80], [3, 0]] : low ? [[.6, 20], [.6, 45]] : [])] : [[1, 0], [1.4, 0], [1.8, 0]]) {
+      const tried = best.spots.map(s => ({ ...s })), within = { ...box, left: box.left + inset, right: box.right - inset };
+      if (low) fill(tried, within);
+      makeRoom(tried, ties, within, ease, plates, small() ? 130 : 220);
       const named = arrange(tried, ties, taken, area);
       if (!places || named.size > places.size) { places = named; spots = tried; }
       if (places.size === list.length || list.length > 16 && !small()) break;
@@ -5057,6 +5170,7 @@ function createMap() {
     goal.a += dt * spin;
     view.a += (goal.a - view.a) * k; view.p += (goal.p - view.p) * k; view.r += (goal.r - view.r) * k; view.t.lerp(goal.t, k);
     // In a small window the same lines share less room, so they soften to keep the map from glaring.
+    if (sliding) { sliding = !calm && Math.abs(midTo - mid) > .3; slideTo(sliding ? mid + (midTo - mid) * k : midTo); }
     strokes.opacity = touch || stage ? 1 : Math.min(1, (H / 20 / tan(NORMAL) / view.r) ** .6);
     const lens = lensAt(view.r), far = view.r * pull(lens);
     if (lens !== cam.fov) { cam.fov = lens; cam.updateProjectionMatrix(); }
@@ -5067,15 +5181,16 @@ function createMap() {
     if (!lit) light(calm ? 1 : 1 - Math.exp(-dt * (stage ? 5 : 8)));
     drawBands();
     gl.render(scene, cam);
-    const moving = turning || speed || spin || Math.abs(goal.a - view.a) + Math.abs(goal.p - view.p) > .0005 || Math.abs(goal.r - view.r) > .02 || goal.t.distanceTo(view.t) > .02;
+    const moving = sliding || turning || speed || spin || Math.abs(goal.a - view.a) + Math.abs(goal.p - view.p) > .0005 || Math.abs(goal.r - view.r) > .02 || goal.t.distanceTo(view.t) > .02;
     labels(!moving, now);
     if (moving || fading || !lit) draw();
   }
   function draw() { if (!drawing) { if (performance.now() - last > 100) last = performance.now() - 16; drawing = requestAnimationFrame(frame); } }
 
   function resize() {
-    const rested = atHome();
+    const rested = atHome() || !home.r && box.clientWidth < box.clientHeight && touch && small();
     if (!box.clientWidth) return; // hidden, as on a printed page
+    sliding = false;
     W = box.clientWidth || 1; H = box.clientHeight || 1;
     findHome();
     if (rested) { goal.r = view.r = home.r; goal.t.set(0, home.y, 0); view.t.copy(goal.t); }
@@ -5171,6 +5286,9 @@ function createMap() {
     // Lights up one doctrine on the map while its name in the info box is pointed at.
     spot(id) { const i = id ? at.get(id) : null; if (!touch && i !== hover && (i === null || nodes[i].goal)) point(i); },
     rest,
+    // The model follows the text while a finger pulls it, and is composed anew for its place once the text has settled.
+    follow(top) { sliding = false; slideTo(top / 2 + 20); draw(); },
+    slide(turned) { sliding = true; frameShift(); draw(); if (turned) setTimeout(() => { if (stage) { setStage(); paint(); } }, 40); }, // the text moves first
     focus() {
       rest();
       point(null);
@@ -5179,7 +5297,7 @@ function createMap() {
       stage = onStage();
       frameShift();
       if (stage) setStage();
-      else { if (!touch) { findHome(); chooseTitles(); } goal.t.set(0, home.y, 0); goal.r = touch ? 80 : home.r; goal.p = .85; }
+      else { if (!touch) { findHome(); chooseTitles(); } goal.t.set(0, home.y, 0); goal.r = touch && !upright() ? 80 : home.r; goal.p = .85; }
       paint();
     },
     reset() { if ($('panel').hidden) findHome(); goal.t.set(0, home.y, 0); goal.r = home.r; goal.p = .85; draw(); },
@@ -5190,7 +5308,7 @@ let map = null;
 try { map = createMap(); } catch (err) {
   // No 3D on this device: every doctrine is still reachable from a plain list.
   console.error(err);
-  $('map').hidden = true;
+  $('map').hidden = $('grip').hidden = true;
   $('cats').hidden = $('catsbtn').hidden = $('reset').hidden = true;
   const list = el('div', { className: 'browse' }, el('p', { textContent: 'The 3D map cannot run on this device. You can still open every doctrine here.' }));
   for (const [key, cat] of Object.entries(DATA.categories)) list.append(el('h3', { textContent: cat.label }),
