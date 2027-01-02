@@ -336,6 +336,8 @@ html{scroll-padding-top:130px}
 .nav-links{flex-wrap:wrap;justify-content:flex-end;row-gap:0}
 .footer .footer-links-row{flex-wrap:wrap;row-gap:0}
 @media (max-width:340px){.footer .footer-links-row{column-gap:6px}}
+/* On phones the paragraphs fill the column, so both side margins are even. The size follows the column width, so the lines break in the same good places on every phone and the word spaces stay small. */
+@media screen and (min-width:360px) and (max-width:440px){.prose-section p{text-align:justify;text-wrap:wrap;hyphens:manual;-webkit-hyphens:manual;font-size:calc((100vw - 2*var(--edge))*.05174)}}
 </style>
 </head>
 <body>
