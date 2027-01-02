@@ -48,7 +48,8 @@ header{position:absolute;z-index:6;top:calc(var(--edge) + env(safe-area-inset-to
 header>*{pointer-events:auto}
 .brand{position:absolute;top:0;left:calc(var(--edge) + env(safe-area-inset-left))}.brand .crest{width:62px}
 
-#search{--reach:min(200px,var(--axis) - 98px - env(safe-area-inset-left),100% - var(--axis) - var(--edge));position:absolute;top:0;left:calc(var(--axis) - var(--reach));width:calc(2*var(--reach))}
+/* The crest is 60px high, and the middle of the search box stands level with its middle. */
+#search{--reach:min(200px,var(--axis) - 98px - env(safe-area-inset-left),100% - var(--axis) - var(--edge));position:absolute;top:calc(30px - var(--tall)/2);left:calc(var(--axis) - var(--reach));width:calc(2*var(--reach))}
 #q{display:block;width:100%;height:var(--tall);border:1px solid var(--line);border-radius:0;background:var(--back);padding:0 16px;appearance:none}
 #q::placeholder{color:var(--mute);font-style:italic;opacity:1}#q::-webkit-search-cancel-button{appearance:none;width:24px;height:24px;margin-right:-5px;cursor:pointer;background:center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23f4f2ee' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M2.5 2.5l9 9M11.5 2.5l-9 9'/%3E%3C/svg%3E")}#q:focus{outline:none;border-color:rgba(var(--ink),.75)}
 #results{position:absolute;top:calc(var(--tall) + 12px);left:0;right:0;max-height:60vh;overflow:auto;padding:14px}
@@ -124,9 +125,12 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
 }
 /* On a phone, and in a window as narrow as one, the crest and the search box fill one line, and the buttons below share the same left and right edges. */
 @media(pointer:coarse) and (max-width:760px),(max-width:640px){
- .brand .crest{width:46px}#search{left:calc(var(--edge) + 58px);width:calc(100% - 2*var(--edge) - 58px)}
+ .brand .crest{width:46px}#search{top:0;left:calc(var(--edge) + 58px);width:calc(100% - 2*var(--edge) - 58px)}
+ #results{left:-58px}
  footer{width:auto}footer button{flex:1;min-width:max-content;padding:0}
 }
+/* On a phone, held either way, the two menus are equally wide. */
+@media(pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:500px),(max-width:640px){#paths,#cats.open{width:min(308px,2*var(--half))}}
 /* Search results lie over the text, not behind it. */
 @media screen and (max-width:760px) and (min-height:401px){.reading header{z-index:9}}
 /* There the text has a handle. Pulled down, it leaves its title at the bottom (--peek), above the study path, and the model takes
@@ -159,6 +163,8 @@ footer button[aria-expanded=true]{border-color:rgba(var(--ink),.75);color:#fff}
 .column #search{left:calc(var(--start) + 76px);width:min(400px,100% - 76px - 18px - var(--edge))}
 .column footer,.column #paths{left:var(--start);right:auto;margin:0}
 .column #rights{left:auto;right:calc(18px + env(safe-area-inset-right));text-shadow:0 0 3px var(--back),0 0 5px var(--back)}
+/* The list gives way while the study paths or the search results lie over it. It keeps its room, so the map does not move. */
+.column:has(#paths:not([hidden])) #cats,.column:has(#results:not([hidden])) #cats{visibility:hidden}
 @media(min-width:761px){.column #pathbar{left:var(--start);right:auto;margin:0}}
 body:not(.reading) .column #pathbar{left:var(--start);right:auto;margin:0}
 /* In a lower window the study path stands beside the buttons, so it does not cover the category list. */
@@ -4754,7 +4760,7 @@ function createMap() {
     stage = onStage();
     const near = hint !== null && nodes[hint].goal && nodes[hint].d, on = new Set(stage);
     for (const m of nodes) {
-      if (!stage) { m.to = m.rest; m.deep = 1; m.place = m.composed = null; wanted = 1; }
+      if (!stage) { m.to = m.rest; m.deep = 1; m.place = m.composed = null; wanted = 1; panTo.fill(0); }
       m.goal = stage ? +on.has(m) : near && m.d !== near && !near.near.has(m.d.id) ? .4 : 1;
       m.full = !stage ? m.r : on.has(m) ? m.staged * (m.d === near && m.d !== sel ? 1.2 : 1) : 0;
     }
@@ -4886,7 +4892,7 @@ function createMap() {
       return;
     }
     const still = named.zoom === z && Math.hypot(hub.x - named.x, hub.y - named.y) < 1;
-    if (still || fingers.size === 1 || now - named.at < 90 && closer !== wanted) return;
+    if (still || fingers.size === 1 && !(dragging && now - named.at > 160) || now - named.at < 90 && closer !== wanted) return;
     named = { zoom: z, at: now, x: hub.x, y: hub.y };
     const area = room(), seenNow = stage.filter(m => m.x > area.left && m.x < area.right && m.y > area.top - 6 && m.y < area.bottom);
     const balls = seenNow.map(m => ({ l: m.x - m.px - 1, r: m.x + m.px + 1, t: m.y - m.px - 1, b: m.y + m.px + 1 })), used = buttons();
@@ -5053,7 +5059,8 @@ function createMap() {
     if (stage && handheld.matches) nameMore(now);
     nodes.forEach((m, i) => {
       if (m.z > 1 || !m.goal || stage && m.mute) return;
-      const rank = m.d.id === current ? 0 : i === hover ? 1 : stage ? (m.place ? 3 : 9) : m.d.parent ? (view.r < 46 ? 5 : 9) : close || titles.has(m) ? 2 : 9;
+      const own = stage ? (m.place ? 3 : 9) : m.d.parent ? (view.r < 46 ? 5 : 9) : close || titles.has(m) ? 2 : 9, rank = m.d.id === current ? 0 : i === hover ? 1 : own;
+      m.standing = own < 9; // its name is there without being pointed at
       if (rank < 9) want.push([rank, m.z, m]);
     });
     placeNames(want, still, now);
@@ -5069,20 +5076,24 @@ function createMap() {
   // On a computer they stand at the left edge instead.
   const align = () => { $('app').classList.toggle('column', !touch && W > 640); $('app').style.setProperty('--axis', middle()[0] + 'px'); };
   // mid is the height the view is centered on. It glides only while the text on a phone is pulled down or up.
-  let mid = 0, midTo = 0, sliding = false;
+  let mid = 0, midX = 0, midTo = 0, sliding = false;
   function frameShift() {
     const [x, y] = middle();
     align();
     midTo = y;
     if (!sliding) mid = y;
-    cam.setViewOffset(W, H, W / 2 - x, H / 2 - mid, W, H);
+    midX = x;
+    aimLens();
   }
-  function slideTo(y) { mid = y; cam.setViewOffset(W, H, cam.view.offsetX, H / 2 - y, W, H); }
+  // pan is how far an enlarged stage on a phone has moved, so that whatever the fingers are on stays under them.
+  function aimLens() { cam.setViewOffset(W, H, W / 2 - midX - pan[0], H / 2 - mid - pan[1], W, H); }
+  function slideTo(y) { mid = y; aimLens(); }
 
   // ── The stage ──
   // A chosen doctrine or category is composed like a picture: always from the same best angle, with its spheres
   // moved a little apart, so that every line can be followed. pose is where the view rests; a drag only tilts it.
-  let pose = null;
+  let pose = null, place = null; // place: the view of the open map before the stage was set
+  const pan = [0, 0], panTo = [0, 0];
   let aim = [0, 0], wanted = 1, closer = 1; // how much a phone enlarges the stage, asked for and now
   const off = [0, 0]; // how far a closer look has moved away from the middle of the stage
   const across = (u, h, w, a, p) => {
@@ -5232,7 +5243,7 @@ function createMap() {
     spots.forEach((s, i) => { s.m.soft = Math.min(1, 12 / (meet.get(i) || 1)); });
     own = new Set(ties.map(t => t.i));
     lit = false;
-    off.fill(0); wanted = 1;
+    off.fill(0); panTo.fill(0); wanted = 1; goal.r = pose.r;
     ease();
   }
   // Brings the view back to where the stage is composed, the short way around. A closer look stays close.
@@ -5240,7 +5251,6 @@ function createMap() {
     const give = (v, most) => most * Math.tanh(v / most); // a drag meets more and more resistance
     const turns = Math.round((view.a - pose.a) / (2 * Math.PI)) * 2 * Math.PI;
     goal.a = pose.a + turns - give(x * .005, .42); goal.p = pose.p - give(y * .004, .24);
-    if (!x && !y && off[0] === 0 && off[1] === 0) goal.r = pose.r;
     const o = across(off[0], off[1], 0, pose.a, pose.p);
     goal.t.set(pose.t[0] + o[0], pose.t[1] + o[1], pose.t[2] + o[2]);
     draw();
@@ -5270,12 +5280,17 @@ function createMap() {
     spin += (speed - spin) * (1 - Math.exp(-dt * (speed ? 1.2 : 5)));
     if (!speed && spin < .0005) spin = 0;
     goal.a += dt * spin;
-    view.a += (goal.a - view.a) * k; view.p += (goal.p - view.p) * k; view.r += (goal.r - view.r) * k; view.t.lerp(goal.t, stage && fingers.size > 1 && handheld.matches ? 1 : k);
+    view.a += (goal.a - view.a) * k; view.p += (goal.p - view.p) * k; 
+    // While the view is being moved or enlarged by hand it keeps up with the hand.
+    const hand = calm ? 1 : fingers.size > 1 || dragging && enlarged() ? 1 - Math.exp(-dt * 40) : k;
+    view.r += (goal.r - view.r) * hand; view.t.lerp(goal.t, stage && fingers.size > 1 && handheld.matches ? 1 : hand);
     // In a small window the same lines share less room, so they soften to keep the map from glaring.
     if (sliding) { sliding = !calm && Math.abs(midTo - mid) > .3; slideTo(sliding ? mid + (midTo - mid) * k : midTo); }
     strokes.opacity = touch || stage ? 1 : Math.min(1, (H / 20 / tan(NORMAL) / view.r) ** .6);
     const lens = lensAt(view.r), far = view.r * pull(lens);
-    closer += (wanted - closer) * (calm || fingers.size > 1 ? 1 : k);
+    const quick = calm || fingers.size > 1 || dragging ? 1 : k, drift = Math.abs(panTo[0] - pan[0]) + Math.abs(panTo[1] - pan[1]);
+    closer += (wanted - closer) * quick;
+    if (drift) { pan.forEach((n, i) => { pan[i] = drift < .3 ? panTo[i] : n + (panTo[i] - n) * quick; }); aimLens(); }
     if (Math.abs(wanted - closer) < .002) closer = wanted;
     if (cam.zoom !== closer) { cam.zoom = closer; cam.updateProjectionMatrix(); lit = false; }
     if (lens !== cam.fov) { cam.fov = lens; cam.updateProjectionMatrix(); }
@@ -5289,7 +5304,7 @@ function createMap() {
     drawBands();
     front();
     gl.render(scene, cam);
-    const moving = sliding || closer !== wanted || turning || speed || spin || Math.abs(goal.a - view.a) + Math.abs(goal.p - view.p) > .0005 || Math.abs(goal.r - view.r) > .02 || goal.t.distanceTo(view.t) > .02;
+    const moving = sliding || closer !== wanted || drift || turning || speed || spin || Math.abs(goal.a - view.a) + Math.abs(goal.p - view.p) > .0005 || Math.abs(goal.r - view.r) > .02 || goal.t.distanceTo(view.t) > .02;
     labels(!moving, now);
     if (moving || fading || alive || !lit) draw();
   }
@@ -5313,16 +5328,24 @@ function createMap() {
 
   // Finds the nearest doctrine to a tap. Fingers get a wider reach than a mouse.
   function pick(e, reach) {
-    let best = null, score = Infinity;
+    let best = null, score = Infinity, name = null, mark = 9, named = false;
     const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     nodes.forEach((m, i) => {
       if (m.z > 1 || !m.goal) return;
-      const d = Math.hypot(m.x - x, m.y - y), tag = stage && spans.get(m.d.id), over = tag && tag.box && tag.o > .3 && x > tag.box.l && x < tag.box.r && y > tag.box.t && y < tag.box.b;
+      const d = Math.hypot(m.x - x, m.y - y), tag = spans.get(m.d.id), over = (stage || m.standing) && tag && tag.box && tag.o > .3 && x > tag.box.l && x < tag.box.r && y > tag.box.t && y < tag.box.b;
       // On the stage a name counts as part of its sphere, and a near miss still counts.
-      const s = (over ? Math.min(4, Math.max(0, d - m.px)) : Math.max(0, d - m.px)) + (stage ? 0 : m.z * 5);
+      const s = (stage && over ? Math.min(4, Math.max(0, d - m.px)) : Math.max(0, d - m.px)) + (stage ? 0 : m.z * 5);
+      // On the open map names lie over the spheres. A press on a name means its doctrine, unless it is nearer to the heart
+      // of a sphere behind it than to the middle of the line of text. Of two names that cross, the clearer one counts.
+      if (!stage) {
+        const rows = tag && tag.textContent.split('\n').length, row = over && (tag.box.b - tag.box.t - 10) / rows;
+        const a = over ? Math.min(...Array.from({ length: rows }, (_, k) => Math.abs(y - tag.box.t - 5 - (k + .5) * row))) / (row / 2) + (1 - tag.o) : d < m.px && (e.pointerType === 'mouse' || m.px >= 5) ? d / m.px + .001 : 9;
+        if (over) named = true;
+        if (a < mark) { mark = a; name = i; }
+      }
       if ((over || d < m.px + reach) && s < score) { best = i; score = s; }
     });
-    return best;
+    return named ? name : best;
   }
   // The name shows at once. Related doctrines light up only when the mouse rests, so crossing the map stays calm.
   let pause;
@@ -5335,18 +5358,19 @@ function createMap() {
     draw();
   }
   const fingers = new Map();
-  let moved = 0, spread = 0;
+  let start = [0, 0], dragging = false, spread = 0, centre = [0, 0]; // a press becomes a drag once it has clearly left the place where it began
   const pulled = [0, 0]; // how far a drag has pulled the stage
+  const between = () => { const [a, b] = [...fingers.values()]; return [(a.x + b.x) / 2, (a.y + b.y) / 2]; };
   const gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   box.addEventListener('pointerdown', e => {
     if (!fingers.size) {
-      moved = 0; pulled.fill(0);
+      start = [e.clientX, e.clientY]; dragging = false; pulled.fill(0);
       const i = e.button ? null : pick(e, reach(e));
       if (i !== null) { pressed = nodes[i]; draw(); }
     }
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { box.setPointerCapture(e.pointerId); } catch { /* pointer already lifted */ }
-    if (fingers.size === 2) { spread = gap(); moved = 99; pressed = null; }
+    if (fingers.size === 2) { spread = gap(); centre = between(); dragging = true; pressed = null; anchor = null; }
   });
   box.addEventListener('pointermove', e => {
     const f = fingers.get(e.pointerId);
@@ -5356,10 +5380,11 @@ function createMap() {
     }
     const dx = e.clientX - f.x, dy = e.clientY - f.y;
     f.x = e.clientX; f.y = e.clientY;
-    if (fingers.size === 2) { const s = gap(), [a, b] = [...fingers.values()]; zoom(spread / s, (a.x + b.x) / 2, (a.y + b.y) / 2); spread = s; return; }
-    moved += Math.abs(dx) + Math.abs(dy);
-    if (moved < 6) return;
+    if (fingers.size === 2) { const s = gap(), c = between(); shift(c[0] - centre[0], c[1] - centre[1], ...c); zoom(spread / s, ...c); spread = s; centre = c; return; }
+    if (!dragging && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < (e.pointerType === 'mouse' ? 7 : 12)) return;
+    if (!dragging) { dragging = true; anchor = null; }
     pressed = null;
+    if (enlarged()) return shift(dx, dy, e.clientX, e.clientY);
     if (stage) { pulled[0] += dx; pulled[1] += dy; ease(...pulled); return; } // a gentle tilt
     goal.a -= dx * .006;
     goal.p = Math.min(Math.max(goal.p - dy * .005, .1), 2.6);
@@ -5367,28 +5392,83 @@ function createMap() {
   });
   const reach = e => (e.pointerType === 'mouse' ? (stage ? 16 : 6) : stage ? 26 : 20);
   const lift = e => {
-    if (pressed) { const m = pressed; setTimeout(() => { if (pressed === m && !fingers.size) { pressed = null; draw(); } }, handheld.matches && moved < 6 ? 110 : 0); }
+    const touched = pressed; // what answered to the finger is what opens, also when the finger slips a little
+    if (pressed) { const m = pressed; setTimeout(() => { if (pressed === m && !fingers.size) { pressed = null; draw(); } }, handheld.matches && !dragging ? 110 : 0); }
     const held = fingers.delete(e.pointerId);
     if (held && handheld.matches) rest(); // counted from the end of the touch
-    if (held && !fingers.size && stage && moved >= 6) ease(); // and back to the best view
-    if (!held || fingers.size || e.type === 'pointercancel' || moved >= 6) return;
-    const i = pick(e, reach(e));
-    if (i !== null) openDoctrine(nodes[i].d.id);
+    const dragged = dragging;
+    if (!fingers.size) dragging = false;
+    if (held && !fingers.size && stage && dragged) ease(); // and back to the best view
+    if (!held || fingers.size || e.type === 'pointercancel' || dragged) return;
+    const i = touched ? nodes.indexOf(touched) : pick(e, reach(e));
+    if (i !== null && nodes[i].goal) openDoctrine(nodes[i].d.id);
   };
   box.addEventListener('pointerleave', () => { if (hover !== null) point(null); });
   box.addEventListener('pointerup', lift);
   box.addEventListener('pointercancel', lift);
   box.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .002), e.clientX, e.clientY); }, { passive: false });
+  // ── Moving around ──
+  // Once the view is enlarged, a drag moves it and it stays there. Before that, a drag turns the map or tilts the stage.
+  const opening = () => (touch && !upright() ? 80 : home.r);
+  const enlarged = () => (!stage ? goal.r < opening() * .85 : handheld.matches ? wanted > 1.05 : goal.r < pose.r * .95);
+  // Pixels for one step in the map at depth d, for a view from distance r.
+  const zoomAt = (r, d) => H / 2 / Math.max(.5, r * tan(NORMAL) - d * tan(lensAt(r)));
+  const WIDEST = Math.max(...nodes.map(m => m.rest.length()));
+  // The open map may move as far as its edge, and comes back to the middle as it gets smaller.
+  function bound() {
+    goal.t.y -= home.y;
+    goal.t.clampLength(0, WIDEST * Math.max(0, 1 - goal.r / home.r));
+    goal.t.y += home.y;
+  }
+  // The place in the open map under (x, y), as deep as the nearest sphere there. One gesture keeps one place.
+  let anchor = null;
+  function grip(x, y) {
+    const now = performance.now();
+    if (anchor && (fingers.size || now - anchor.time < 300 && Math.hypot(x - anchor.x, y - anchor.y) < 8)) { anchor.time = now; return anchor.at; }
+    const b = box.getBoundingClientRect(), [cx, cy] = middle(), sx = x - b.left - cx, sy = cy - y + b.top;
+    let d = 0, near = 90;
+    for (const m of nodes) {
+      const [u, h, w] = seen(m.rest, goal.t, goal.a, goal.p);
+      if (w * tan(lensAt(goal.r)) > goal.r * tan(NORMAL) * .9) continue; // behind the viewer, or right in front
+      const k = zoomAt(goal.r, w), far = Math.max(0, Math.hypot(u * k - sx, h * k - sy) - m.r * k);
+      if (far < near) { near = far; d = w; }
+    }
+    const k = zoomAt(goal.r, d);
+    anchor = { x, y, time: now, at: new T.Vector3(...across(sx / k, sy / k, d, goal.a, goal.p)).add(goal.t) };
+    return anchor.at;
+  }
+  function shift(dx, dy, x, y) {
+    if (stage && handheld.matches) {
+      const most = Math.max(W, H) / 2 * (wanted - 1);
+      [dx, dy].forEach((n, i) => { panTo[i] = Math.max(-most, Math.min(most, panTo[i] + n)); });
+      return draw();
+    }
+    if (stage) {
+      const unit = tan(NORMAL) * 2 / H, most = Math.max(W, H) / 2 * (pose.r - goal.r) * unit;
+      [-dx, dy].forEach((n, i) => { off[i] = Math.max(-most, Math.min(most, off[i] + n * goal.r * unit)); });
+      return ease();
+    }
+    const k = zoomAt(goal.r, seen(grip(x - dx, y - dy), goal.t, goal.a, goal.p)[2]);
+    goal.t.add(v.set(...across(-dx / k, dy / k, 0, goal.a, goal.p)));
+    bound();
+    draw();
+  }
   function zoom(f, x, y) {
     if (stage && handheld.matches) {
-      const b = box.getBoundingClientRect(), [cx, cy] = middle(), unit = pose.r * tan(NORMAL) * 2 / H, now = Math.min(Math.max(wanted / f, 1), low ? 3.4 : 6);
-      const part = (1 / wanted - 1 / now) * unit, most = Math.max(W, H) / 2 * (1 - 1 / now) * unit;
-      [x - b.left - cx, cy - y + b.top].forEach((d, i) => { off[i] = Math.max(-most, Math.min(most, off[i] + d * part)); });
+      const b = box.getBoundingClientRect(), [cx, cy] = middle(), now = Math.min(Math.max(wanted / f, 1), low ? 3.4 : 6), most = Math.max(W, H) / 2 * (now - 1);
+      [x - b.left - cx, y - b.top - cy].forEach((d, i) => { panTo[i] = Math.max(-most, Math.min(most, d - (d - panTo[i]) * now / wanted)); });
       wanted = now; aim = [x - b.left, y - b.top];
       return ease();
     }
-    const was = goal.r;
-    goal.r = Math.min(Math.max(goal.r * f, stage ? pose.r * .5 : 9), farthest());
+    const was = goal.r, now = Math.min(Math.max(goal.r * f, stage ? pose.r * .5 : 9), farthest());
+    if (!stage) { // the point under the mouse or the fingers stays where it is
+      const A = grip(x, y), [u, h, d] = seen(A, goal.t, goal.a, goal.p), s = now / was, same = zoomAt(was, d) / zoomAt(now, d * s);
+      goal.r = now;
+      goal.t.copy(A).sub(v.set(...across(u * same, h * same, d * s, goal.a, goal.p)));
+      bound();
+      return draw();
+    }
+    goal.r = now;
     if (stage) { // a closer look goes where the mouse or the fingers are, and backing out returns to the middle
       const b = box.getBoundingClientRect(), [cx, cy] = middle(), part = (was - goal.r) * tan(NORMAL) * 2 / H, most = Math.max(W, H) / 2 * (pose.r - goal.r) * tan(NORMAL) * 2 / H;
       [[x - b.left - cx], [cy - y + b.top]].forEach(([d], i) => { off[i] = Math.max(-most, Math.min(most, off[i] + d * part)); });
@@ -5417,10 +5497,18 @@ function createMap() {
       point(null);
       clearTimeout(pause);
       hint = null;
+      const before = stage;
       stage = onStage();
+      // Whoever closes a doctrine comes back to the view of the open map they left.
+      if (stage && !before) place = { a: goal.a, p: goal.p, r: goal.r, t: goal.t.clone(), W, home: atHome() };
       frameShift();
       if (stage) setStage();
-      else { if (!touch) { findHome(); chooseTitles(); } goal.t.set(0, home.y, 0); goal.r = touch && !upright() ? 80 : home.r; goal.p = .85; }
+      else { if (!touch) { findHome(); chooseTitles(); } goal.t.set(0, home.y, 0); goal.r = touch && !upright() ? 80 : home.r; goal.p = .85;
+        if (before && place) { // turned and tilted as it was, and as close, unless the window has changed
+          goal.a = place.a + Math.round((view.a - place.a) / (2 * Math.PI)) * 2 * Math.PI; goal.p = place.p;
+          if (!place.home && place.W === W) { goal.r = place.r; goal.t.copy(place.t); }
+        }
+      }
       paint();
     },
     reset() { if ($('panel').hidden) findHome(); goal.t.set(0, home.y, 0); goal.r = home.r; goal.p = .85; draw(); },
