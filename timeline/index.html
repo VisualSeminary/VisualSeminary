@@ -2899,14 +2899,20 @@ body.light-mode .vs-skip-link{color:#fff;background:#17151a;border-color:#17151a
 .vs-legend-wrap{position:relative;top:auto;z-index:auto}}
 @media (max-width:768px) and (max-height:500px) and (orientation:landscape){.vs-hero{padding-top:84px}}
 
-/* Phone controls in one bar */
+/* Phone, tablet and narrow-window controls in one bar */
 .vs-controls{display:contents}
-@media (max-width:768px){
+@media (max-width:768px),(max-width:1319px) and (min-height:501px){
 body{padding-bottom:calc(49px + env(safe-area-inset-bottom,0px))}
-.vs-controls{display:flex;position:fixed;z-index:950;left:0;right:0;bottom:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--ground);border-top:1px solid rgba(var(--ink),.3)}
+.vs-controls{display:flex;position:fixed;z-index:950;left:var(--nav-width);right:0;bottom:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--ground);border-top:1px solid rgba(var(--ink),.3)}
 body .vs-controls>button[type]{position:static;flex:1;width:auto;height:48px;border:0;border-radius:0;background:none!important;box-shadow:none!important;transform:none!important}
 .vs-controls>button[type]:focus-visible{outline-offset:-4px;box-shadow:none}
 .vs-controls>button[type] svg{width:20px;height:20px}}
+/* beside the side rail: two buttons with the current epoch named between them */
+@media (min-width:769px) and (max-width:1319px) and (min-height:501px){
+.vs-controls{gap:33.34%}
+body .vs-controls>.vs-expand-toggle[type]{position:relative;inset:auto}
+.vs-controls>button[type]{-webkit-backdrop-filter:none;backdrop-filter:none}
+.vs-expand-toggle .vs-expand-tooltip{right:auto;left:50%;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%)!important}}
 
 /* Colour key and search button */
 .vs-legend,body.light-mode .vs-legend{border-radius:0;gap:2px 24px;padding:10px 24px;max-width:750px;font-size:16px;line-height:1.6;letter-spacing:0;text-transform:none;color:var(--text-secondary);background:var(--ground);border-color:rgba(var(--ink),.3);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -2973,7 +2979,7 @@ body:not(.light-mode) .vs-nav-dot[data-color="green"]::before{background:var(--g
 
 @media (min-width:769px) and (max-width:1319px){
 .rtl-cov-transition-label,body.light-mode .rtl-cov-transition-label{left:-72px;width:88px;font-size:14px;text-align:left}
-.vs-epoch-indicator{top:auto;bottom:29px;right:80px;padding:3px 12px;background:var(--ground);border:1px solid var(--border-medium)}}
+.vs-epoch-indicator{top:auto;bottom:0;left:calc(var(--nav-width) + (100% - var(--nav-width))/3);right:auto;width:calc((100% - var(--nav-width))/3);height:48px;padding:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none}}
 
 @media (max-width:768px){
 .vs-legend{font-size:16px;gap:2px 20px;padding:12px 16px}
